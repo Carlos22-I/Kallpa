@@ -304,7 +304,7 @@ RAG: la base de conocimiento validada va en el contexto; el prompt prohíbe dosi
 | `tests/test_ai.py` | Extractor local (incluido el quechua), validación de la salida del LLM, adaptador con cliente falso, fallback y circuit breaker, el asistente no da dosis |
 | `tests/test_api.py` | Consentimiento, flujo familiar, EXIF, alertas, registro clínico, token, visitas |
 
-`pytest -q` → **42 pruebas, < 1 s, sin red**. CI en GitHub Actions.
+`pytest -q` → **66 pruebas, < 1 s, sin red**. CI en GitHub Actions.
 
 ---
 
@@ -318,6 +318,8 @@ RAG: la base de conocimiento validada va en el contexto; el prompt prohíbe dosi
 | [005](adr/005-priorizacion-explicable.md) | Priorización con fórmula explicable |
 | [006](adr/006-privacidad-y-no-diagnostico.md) | Privacidad por diseño y "no diagnosticar ni dosificar" |
 | [007](adr/007-frontend-sin-build.md) | Frontend sin build con mapa resiliente |
+| [008](adr/008-apoyo-al-diagnostico.md) | *(Propuesta)* Apoyo al diagnóstico: clasificación de la hemoglobina según la norma |
+| [009](adr/009-retencion-de-datos.md) | *(Propuesta)* Retención y eliminación de datos |
 
 ## 11. Riesgos
 | Riesgo | Mitigación |
@@ -329,6 +331,8 @@ RAG: la base de conocimiento validada va en el contexto; el prompt prohíbe dosi
 | Dependencia de un proveedor de IA | Multiproveedor + respaldo local |
 
 ## 12. Hoja de ruta
+La planificación detallada por fases está en [`roadmap.md`](roadmap.md) y la visión del producto en [`vision.md`](vision.md). A largo plazo:
+
 1. Piloto con un establecimiento de la Red de Salud Abancay y validación de la tabla con nutricionistas.
 2. WhatsApp como nuevo adaptador de entrada (fotos y recordatorios).
 3. Integración con el padrón nominal y el registro HIS.

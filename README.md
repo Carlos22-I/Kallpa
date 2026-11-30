@@ -9,6 +9,9 @@
 
 Proyecto para **SLAY HACKS 2026** y el curso de **Arquitectura de Software**.
 
+> **Estado del proyecto (30/11/2026):** en replanteamiento. El prototipo funciona; ahora estamos definiendo la visión, los roles del panel de salud, el apoyo al diagnóstico y la retención de datos.
+> 📌 [Visión](docs/vision.md) · 🗺️ [Hoja de ruta](docs/roadmap.md) · 🏛️ [Arquitectura](docs/arquitectura.md)
+
 ![App familiar](docs/capturas/01-app-familia.png)
 ![Panel de salud](docs/capturas/02-panel-salud.png)
 
@@ -59,8 +62,8 @@ app/
 └── container.py     # Raíz de composición
 web/                 # App familiar y panel (HTML/JS sin build)
 data/                # Catálogo de alimentos, recetas, base de conocimiento, sectores
-tests/               # 42 pruebas
-docs/                # Arquitectura (C4), 7 ADRs, IA responsable, Devpost, guion de video
+tests/               # 66 pruebas
+docs/                # Visión, hoja de ruta, arquitectura (C4), 9 ADRs, IA responsable, Devpost, guion de video
 ```
 
 Documento completo: [`docs/arquitectura.md`](docs/arquitectura.md).
