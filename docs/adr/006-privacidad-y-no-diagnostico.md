@@ -1,6 +1,6 @@
 # ADR-006: Privacidad por diseño y "no diagnosticar ni dosificar"
 
-- **Estado:** Aceptada · **Fecha:** 2026-11-22
+- **Estado:** Aceptada · **Fecha:** 2026-11-22 · **Modificada (propuesta) por:** [ADR-008](008-apoyo-al-diagnostico.md): el sistema puede **sugerir** la clasificación de la hemoglobina según la norma; la IA sigue sin diagnosticar
 
 ## Contexto
 Se manejan datos de salud de menores (datos sensibles según la Ley N.° 29733). Diagnosticar anemia o indicar dosis de hierro es responsabilidad del personal de salud según la norma técnica del MINSA.

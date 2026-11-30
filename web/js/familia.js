@@ -1,9 +1,18 @@
 /* App familiar: ingreso por código, registro de comidas y suplemento, recetas y asistente. */
 (async () => {
-  const { api, toast, esc } = Kallpa;
+  const { api, toast, esc, edadTexto } = Kallpa;
   const $ = (id) => document.getElementById(id);
   const cfg = await api("/api/config");
   $("n-sector").innerHTML = cfg.sectores.map((s) => `<option>${esc(s.nombre)}</option>`).join("");
+  // Solo menores de 5 años: el rango se calcula con la fecha de hoy, así se actualiza solo cada día.
+  const isoLocal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const hoy = new Date();
+  $("n-nac").max = isoLocal(hoy);
+  const limiteEdad = new Date(hoy);
+  limiteEdad.setFullYear(limiteEdad.getFullYear() - 5);
+  if (limiteEdad.getMonth() !== hoy.getMonth()) limiteEdad.setDate(0);
+  limiteEdad.setDate(limiteEdad.getDate() + 1);
+  $("n-nac").min = isoLocal(limiteEdad);
   let code = null, file = null, data = null;
   try { code = localStorage.getItem("kallpa_codigo"); } catch (_) { }
   const qs = new URLSearchParams(location.search).get("codigo");
@@ -46,7 +55,7 @@
     const n = data.nino;
     const pct = data.referencia_hierro_mg ? Math.min(100, Math.round((100 * data.hierro_hoy_mg) / data.referencia_hierro_mg)) : 0;
     $("kpis").innerHTML = `
-      <div class="card kpi"><div class="l">Niño/a</div><div class="v">${esc(n.alias)}</div><div class="l">${data.edad_meses} meses · ${esc(n.sector)} · código <b>${esc(n.codigo)}</b></div></div>
+      <div class="card kpi"><div class="l">Niño/a</div><div class="v">${esc(n.alias)}</div><div class="l">${edadTexto(data.edad_meses)} ·${esc(n.sector)} · código <b>${esc(n.codigo)}</b></div></div>
       <div class="card kpi"><div class="l">Hierro de las comidas hoy</div><div class="v">${data.hierro_hoy_mg} <small style="font-size:14px">/ ${data.referencia_hierro_mg} mg</small></div>
         <div class="gauge"><span style="width:${pct}%"></span></div><div class="l">${pct}% de la referencia diaria</div></div>
       <div class="card kpi"><div class="l">Suplemento (14 días)</div><div class="v">${data.adherencia_14d}%</div><div class="l">${data.suplemento_hoy ? "✅ Hoy ya le diste" : "⏰ Falta registrar hoy"}</div></div>
@@ -129,11 +138,19 @@
   $("f-chat").onsubmit = async (e) => {
     e.preventDefault();
     const q = $("preg").value.trim(); if (!q) return;
+    const send = $("f-chat").querySelector("button");
     $("chat").insertAdjacentHTML("beforeend", `<div class="msg yo">${esc(q)}</div>`); $("preg").value = "";
+    // Indicador mientras responde la IA (puede tardar varios segundos con señal débil)
+    const typing = document.createElement("div");
+    typing.className = "msg bot typing"; typing.setAttribute("role", "status");
+    typing.innerHTML = 'Kallpa está pensando<span class="dots"><i></i><i></i><i></i></span>';
+    $("chat").appendChild(typing); $("chat").scrollTop = $("chat").scrollHeight;
+    $("preg").disabled = true; send.disabled = true; send.textContent = "Esperando…";
     try {
       const r = await api("/api/asistente", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pregunta: q, codigo: code }) });
-      $("chat").insertAdjacentHTML("beforeend", `<div class="msg bot">${esc(r.respuesta)}<span class="prov">${esc(r.proveedor)}</span></div>`);
-    } catch (err) { $("chat").insertAdjacentHTML("beforeend", `<div class="msg bot">${esc(err.message)}</div>`); }
+      typing.outerHTML = `<div class="msg bot">${esc(r.respuesta)}<span class="prov">${esc(r.proveedor)}</span></div>`;
+    } catch (err) { typing.outerHTML = `<div class="msg bot">${esc(err.message)}</div>`; }
+    $("preg").disabled = false; send.disabled = false; send.textContent = "Enviar"; $("preg").focus();
     $("chat").scrollTop = $("chat").scrollHeight;
   };
 
