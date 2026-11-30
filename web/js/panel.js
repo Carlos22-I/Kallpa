@@ -1,6 +1,6 @@
 /* Panel del establecimiento de salud: priorización, registro clínico, ruta de visitas y alertas. */
 (async () => {
-  const { api, toast, esc, createMap, HB_COLOR } = Kallpa;
+  const { api, toast, esc, edadTexto, createMap, HB_COLOR } = Kallpa;
   const $ = (id) => document.getElementById(id);
   const HB = { sin_dato: "Sin dosaje", sin_anemia: "Sin anemia", leve: "Anemia leve", moderada: "Anemia moderada", severa: "Anemia severa" };
 
@@ -35,7 +35,7 @@
     $("ninos").innerHTML = rows.map((r, i) => {
       const n = r.nino;
       return `<div class="item" data-id="${n.id}">
-        <div class="head"><b>#${i + 1} ${esc(n.alias)}</b><span class="muted">${r.edad_meses} m · ${esc(n.sector)}</span>
+        <div class="head"><b>#${i + 1} ${esc(n.alias)}</b><span class="muted">${edadTexto(r.edad_meses)} ·${esc(n.sector)}</span>
           <span class="pill hb-${n.estado_hb}">${esc(HB[n.estado_hb])}${n.hb_valor ? ` · ${n.hb_valor} g/dL` : ""}</span>
           <span class="score">${r.prioridad}</span></div>
         <ul>${r.razones.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>

@@ -1,6 +1,6 @@
 /* App familiar: ingreso por código, registro de comidas y suplemento, recetas y asistente. */
 (async () => {
-  const { api, toast, esc } = Kallpa;
+  const { api, toast, esc, edadTexto } = Kallpa;
   const $ = (id) => document.getElementById(id);
   const cfg = await api("/api/config");
   $("n-sector").innerHTML = cfg.sectores.map((s) => `<option>${esc(s.nombre)}</option>`).join("");
@@ -55,7 +55,7 @@
     const n = data.nino;
     const pct = data.referencia_hierro_mg ? Math.min(100, Math.round((100 * data.hierro_hoy_mg) / data.referencia_hierro_mg)) : 0;
     $("kpis").innerHTML = `
-      <div class="card kpi"><div class="l">Niño/a</div><div class="v">${esc(n.alias)}</div><div class="l">${data.edad_meses} meses · ${esc(n.sector)} · código <b>${esc(n.codigo)}</b></div></div>
+      <div class="card kpi"><div class="l">Niño/a</div><div class="v">${esc(n.alias)}</div><div class="l">${edadTexto(data.edad_meses)} ·${esc(n.sector)} · código <b>${esc(n.codigo)}</b></div></div>
       <div class="card kpi"><div class="l">Hierro de las comidas hoy</div><div class="v">${data.hierro_hoy_mg} <small style="font-size:14px">/ ${data.referencia_hierro_mg} mg</small></div>
         <div class="gauge"><span style="width:${pct}%"></span></div><div class="l">${pct}% de la referencia diaria</div></div>
       <div class="card kpi"><div class="l">Suplemento (14 días)</div><div class="v">${data.adherencia_14d}%</div><div class="l">${data.suplemento_hoy ? "✅ Hoy ya le diste" : "⏰ Falta registrar hoy"}</div></div>
