@@ -51,7 +51,7 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ no existe
 |---|---|---|
 | Registrar el valor de hemoglobina y su fecha | ✅ | `UpdateChildClinical` |
 | Clasificar el valor (normal, leve, moderada, severa) | ⬜ | Hoy el estado se elige a mano y **no se relaciona con el valor** |
-| Ajuste por altura (Abancay está a unos 2,400 m sobre el nivel del mar) | ⬜ | Lo exige la norma técnica del MINSA |
+| Ajuste por altura (Abancay está a unos 2,377 m: se restan 1.4 g/dL) | ⬜ | Lo exige la NTS 213 (Tabla 1, RM 429-2024) |
 | Confirmación por el profesional, con autor y fecha | ⬜ | Requiere cuentas (§6.2) |
 
 ### 6.2 Panel de salud
@@ -82,13 +82,14 @@ Leyenda: ✅ hecho · 🟡 parcial · ⬜ no existe
 ## 7. Decisiones abiertas (para conversar en equipo)
 | # | Pregunta | Por qué importa |
 |---|---|---|
-| D1 | ¿La población es **menores de 5 años** (lo que valida el registro) o **6 a 35 meses** (lo que dice el panel y las cifras)? | Hoy el código y los textos dicen cosas distintas |
-| D2 | ¿Qué norma técnica de hemoglobina usamos, en qué versión, y quién valida los umbrales? | Es la base de ADR-008 |
-| D3 | ¿Qué roles entran en la Fase 2? ¿Los cuatro, o enfermera y nutricionista primero? | Define el tamaño de la épica de cuentas |
+| ~~D1~~ | ✅ **Resuelta (30/11):** la app es para **niñas y niños menores de 5 años**, igual que los grupos de la NTS 213 (6–23 y 24–59 meses). La edad se muestra **en meses hasta los 2 años** ("18 meses") y después **en años y meses** ("3 años y 4 meses"), como en el carné CRED. La cifra "6 a 35 meses" queda solo como dato estadístico. | Antes el código y los textos decían cosas distintas |
+| ~~D2~~ | ✅ **Resuelta (30/11):** NTS 213-MINSA/DGIESP-2024 (RM 251-2024), con las Tablas 1 y 13 **modificadas por la RM 429-2024**. Falta que un profesional revise la transcripción y la altura por sector. | Es la base de ADR-008 |
+| ~~D3~~ | ✅ **Resuelta (30/11):** las cuentas y los roles **no entran antes del 7/12**. Se documentan como próximo paso | Todo se califica hasta el 7/12 |
 | D4 | ¿Cuánto tiempo guardamos fotos, comidas y datos clínicos? | ADR-009 propone valores, pero hay que acordarlos |
 | D5 | ¿Qué espera el docente por "diagnóstico"? | Confirmar que el apoyo al diagnóstico de ADR-008 responde a lo que pidió |
 
 ## 8. Cómo sabremos que vamos bien
-- **Fase 1 (hackatón, 6/12):** demo pública funcionando, video publicado, Devpost completo.
-- **Fase 2 (curso):** cada rol tiene su cuenta y su vista; la hemoglobina se clasifica con la norma y 100 % de los casos de prueba de la norma pasan; el asistente responde la pregunta concreta en lugar de pegar un párrafo; la política de retención está implementada y probada.
-- **Piloto (después):** las métricas de [`ia-responsable.md` §5](ia-responsable.md).
+Todo se califica hasta el **lunes 7/12 a las 17:00**; el plan está en [`roadmap.md`](roadmap.md).
+- **Entrega:** demo pública funcionando, video publicado y Devpost completo, enviados el domingo 6/12.
+- **Funcionalidades:** la hemoglobina se ajusta por altura y se clasifica con la NTS 213, y pasan el 100 % de las pruebas de bordes de la norma. El asistente responde la pregunta concreta en lugar de pegar un párrafo. La familia puede eliminar sus datos.
+- **Fuera del plazo** (se presentan como próximos pasos): cuentas y roles, y las métricas de piloto de [`ia-responsable.md` §5](ia-responsable.md).

@@ -16,7 +16,7 @@
    | Fotos de platos | 90 días | Se borra la foto; la comida queda con su análisis |
    | Comidas y suplemento | 24 meses desde el último registro de la familia | Se borran |
    | Niño y datos clínicos | 24 meses de inactividad | Se borran; solo quedan los agregados anónimos por sector |
-   | Bitácora de auditoría (roadmap E2-3) | Lo que indique la DIRESA | — |
+   | Bitácora de auditoría (próximo paso, después de las cuentas) | Lo que indique la DIRESA | — |
 
 2. **Caso de uso `PurgeExpiredData`**, con el reloj inyectado como el resto del dominio. Se ejecuta al iniciar la app y, en producción, con una tarea programada.
 3. **"Eliminar mis datos"** en la app familiar: con el código familiar y una confirmación se borran el niño, sus comidas, el suplemento y las fotos, en una sola transacción.
