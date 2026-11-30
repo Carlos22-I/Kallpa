@@ -17,6 +17,15 @@ const Kallpa = (() => {
     clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2600);
   }
 
+  /* Edad como la dicen las familias y el carné CRED: en meses hasta los 2 años ("18 meses"),
+     después en años y meses ("3 años y 4 meses"). */
+  function edadTexto(meses) {
+    const m = Math.max(0, Math.floor(Number(meses) || 0));
+    if (m < 24) return m === 1 ? "1 mes" : `${m} meses`;
+    const a = Math.floor(m / 12), r = m % 12;
+    return r === 0 ? `${a} años` : `${a} años y ${r} ${r === 1 ? "mes" : "meses"}`;
+  }
+
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   /* ---------- Adaptador de mapa ---------- */
@@ -113,5 +122,5 @@ const Kallpa = (() => {
   }
 
 
-  return { api, toast, esc, createMap, HB_COLOR };
+  return { api, toast, esc, edadTexto, createMap, HB_COLOR };
 })();

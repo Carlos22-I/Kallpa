@@ -83,7 +83,7 @@ class RegisterChild:
         if bd > today:
             raise ValidationError("La fecha de nacimiento no puede ser futura.")
         if bd <= years_before(today, MAX_AGE_YEARS):
-            raise ValidationError(f"Kallpa acompaña a niños menores de {MAX_AGE_YEARS} años.")
+            raise ValidationError(f"Kallpa acompaña a niñas y niños menores de {MAX_AGE_YEARS} años.")
         names = {s["nombre"] for s in self.territory.sectors()}
         if sector not in names:
             raise ValidationError("Sector no reconocido.")
