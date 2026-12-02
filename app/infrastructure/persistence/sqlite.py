@@ -178,6 +178,13 @@ class SqliteMealRepository(MealRepository):
     def all_since(self, since):
         return [self._row(r) for r in self.db.query("SELECT * FROM meals WHERE created_at>=?", (since.isoformat(),))]
 
+    def with_photos(self):
+        rows = self.db.query("SELECT id, photo_path, created_at FROM meals WHERE photo_path IS NOT NULL")
+        return [(r["id"], r["photo_path"], datetime.fromisoformat(r["created_at"])) for r in rows]
+
+    def clear_photo(self, meal_id: str) -> None:
+        self.db.execute("UPDATE meals SET photo_path=NULL WHERE id=?", (meal_id,))
+
     def set_created_at(self, meal_id: str, when: datetime) -> None:  # usado solo por la semilla de demo
         self.db.execute("UPDATE meals SET created_at=? WHERE id=?", (when.isoformat(), meal_id))
 

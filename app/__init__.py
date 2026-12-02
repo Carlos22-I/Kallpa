@@ -22,6 +22,15 @@ def create_app(cfg: Config | None = None, clock: Clock | None = None) -> Flask:
     app.config["MAX_CONTENT_LENGTH"] = 7 * 1024 * 1024
     app.config["TESTING"] = cfg.testing
     app.extensions["kallpa"] = build_container(cfg, clock)
+    if not cfg.testing:
+        # ADR-009: en Render el servicio gratuito se reinicia a menudo, así que basta con purgar al iniciar.
+        try:
+            n = app.extensions["kallpa"].purge_photos.execute()
+            if n:
+                logging.getLogger("kallpa").info("Fotos vencidas borradas: %d (plazo %d días)", n,
+                                                 cfg.retention_photo_days)
+        except Exception:  # noqa: BLE001 - una falla de limpieza no debe impedir que la app arranque
+            logging.getLogger("kallpa").exception("No se pudieron borrar las fotos vencidas")
     if cfg.trusted_proxies > 0:
         # Toma la IP del cliente que agregó NUESTRO proxy (el último valor), no la que envía el cliente.
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=cfg.trusted_proxies, x_proto=cfg.trusted_proxies)
