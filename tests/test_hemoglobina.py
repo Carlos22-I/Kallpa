@@ -210,3 +210,11 @@ def test_hemoglobina_requiere_token_y_nino_existente(client):
 def test_todos_los_sectores_tienen_altura(client):
     sectores = client.get("/api/config").json["sectores"]
     assert sectores and all(2000 <= s["altitud_msnm"] <= 3000 for s in sectores)
+
+
+def test_historial_trae_el_umbral_de_la_edad_para_el_grafico(client):
+    kid = _kid(client)   # ~10 meses: grupo 6 a 23 meses
+    client.post(f"/api/panel/ninos/{kid}/hemoglobina", headers=AUTH,
+                json={"hb_valor": 10.0, "estado_final": "moderada", "profesional": "Lic. Quispe"})
+    hist = client.get(f"/api/panel/ninos/{kid}/hemoglobina", headers=AUTH).json
+    assert hist[0]["umbral_sin_anemia"] == 10.5
