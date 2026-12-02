@@ -161,3 +161,9 @@ footer { text-align: center; color: var(--gris); font-size: 12px; padding: 18px;
 .spark i { width: 3px; background: var(--verde-2); display: block; border-radius: 1px; }
 details.edit { margin-top: 8px; } details.edit summary { cursor: pointer; color: var(--verde-2); font-size: 13px; font-weight: 600; }
 .formgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; } .formgrid label { margin: 4px 0 2px; }
+
+/* Diálogo con el código familiar al registrarse (no se cierra solo) */
+.code-dialog { border: 0; border-radius: var(--radio); padding: 20px; max-width: 420px; width: calc(100% - 32px); box-shadow: var(--sombra); }
+.code-dialog::backdrop { background: rgba(20, 30, 25, .55); }
+.code-dialog h2 { margin: 0 0 8px; font-size: 20px; }
+.code-big { font: 800 34px/1.2 ui-monospace, Consolas, monospace; letter-spacing: 4px; text-align: center; background: var(--verde-claro); color: var(--verde); padding: 14px; border-radius: 12px; margin: 12px 0; user-select: all; -webkit-user-select: all; }
