@@ -91,19 +91,25 @@ SYNONYM_WEIGHT = 0.6
 QUERY_SYNONYMS = {"app": "kallp", "aplic": "kallp", "funci": "usar", "uso": "usar", "negra": "oscur",
                   "negro": "oscur", "gesta": "embar", "embar": "gesta", "barri": "estom", "panza": "estom",
                   "duele": "dolor", "doy": "dar", "darle": "dar", "deje": "dejas", "olvid": "dejas",
-                  "chisp": "micro", "pecho": "lacta", "seno": "lacta", "sinto": "senal"}
+                  "chisp": "micro", "pecho": "lacta", "seno": "lacta", "sinto": "senal",
+                  # cómo hablan las familias (E4-3): "caquita", "betarraga", "la posta", "le bajan"
+                  "caqui": "hece", "popo": "hece", "betar": "beter", "posta": "estab", "bajan": "resta",
+                  "exame": "dosaj", "anali": "dosaj"}
 # Frases de la pregunta → raíz que deben sumar ("¿cómo sé si tiene anemia?" busca las señales).
-PHRASE_SYNONYMS = {"como se si": "senal", "como saber": "senal", "mas hierro": "ricos"}
+PHRASE_SYNONYMS = {"como se si": "senal", "como saber": "senal", "mas hierro": "ricos",
+                   "examen de la sangre": "dosaj", "examen de sangre": "dosaj"}
 # Preguntas por la forma ("¿cómo…?", "¿dónde…?") prefieren el pasaje cuyo título empieza igual.
 INTERROGATIVES = ("que es", "como", "cuando", "cuanto tiempo", "donde")
 # Pregunta por la cantidad del suplemento: SIEMPRE se responde con el pasaje que dice que la app no da dosis.
-DOSE_RE = re.compile(r"\b(dosis|cuant[oa]s? (gotas?|ml|mililitros?|cucharad\w*|cucharit\w*|sobres?|tabletas?|"
+DOSE_RE = re.compile(r"\b(dosis|cuant[oa]s? (gotas?|gotitas?|ml|mililitros?|cucharad\w*|cucharit\w*|sobres?|tabletas?|"
                      r"jarabe|hierro|suplemento)|que cantidad|cantidad de (gotas|hierro|jarabe|suplemento))\b")
 DOSE_MARKER = "no da dosis"
 NO_INFO = "No tengo esa información. Consulta al personal de tu establecimiento de salud; ellos te orientarán."
 
 
 def _stem(w: str) -> str:
+    if w.startswith("sangrec"):              # "sangrecita" (alimento) no es "sangre" (signo de alarma)
+        return "sangrec"
     if len(w) > 4 and w.endswith("s"):      # plural: "sopas" → "sopa", "gotas" → "gota"
         w = w[:-1]
     return w[:STEM]

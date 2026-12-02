@@ -399,7 +399,7 @@ Coincidencia de sinónimos normalizados (sin tildes, sinónimos más largos prim
 | `tests/test_lanzamiento.py` | Límite de solicitudes, anti-enumeración, proxy de confianza, validaciones, consistencia de datos |
 | `tests/test_postgres.py` | Adaptador de PostgreSQL con conexión falsa: traducción de marcadores, reintentos, orden de borrado |
 
-`pytest -q` → **190 pruebas, ~3 s, sin red**. El CI de GitHub Actions corre la suite completa **dos veces, con SQLite y con PostgreSQL**.
+`pytest -q` → **192 pruebas, ~3 s, sin red**. El CI de GitHub Actions corre la suite completa **dos veces, con SQLite y con PostgreSQL**.
 
 ---
 
