@@ -6,6 +6,7 @@ from datetime import date, timedelta
 
 from ..domain.events import (
     ChildStatusUpdated,
+    FamilyDataErased,
     HbClassificationOverridden,
     MealLogged,
     PhotoDiscardedForPrivacy,
@@ -23,6 +24,7 @@ from .ports import (
     Clock,
     EventBus,
     FamilyAssistant,
+    FamilyDataEraser,
     FoodCatalog,
     HbReadingRepository,
     MealRepository,
@@ -95,6 +97,33 @@ class RegisterChild:
                       sex=sex if sex in ("F", "M") else "-", home=home, consent=True)
         self.children.save(child)
         return child
+
+
+class EraseFamilyData:
+    """"Eliminar mis datos" (ADR-009, E5-2): la familia borra al niño, sus comidas, el suplemento,
+    los dosajes y las fotos. Para confirmar, vuelve a escribir su código."""
+
+    def __init__(self, children: ChildRepository, meals: MealRepository, eraser: FamilyDataEraser,
+                 photos: PhotoStorage, bus: EventBus, protected_codes: tuple[str, ...] = ()):
+        self.children, self.meals, self.eraser, self.photos, self.bus = children, meals, eraser, photos, bus
+        self.protected = {c.strip().upper() for c in protected_codes if c}
+
+    def execute(self, code: str, confirmation: str) -> dict[str, int]:
+        child = _child_or_404(self.children, code)
+        if (confirmation or "").strip().upper() != child.family_code:
+            raise ValidationError("Para confirmar, escribe tu código familiar.")
+        if child.family_code in self.protected:
+            raise ValidationError("El código de demostración no se puede eliminar. Regístrate para probar esta opción.")
+        names = sorted({m.photo_path.rsplit("/", 1)[-1] for m in self.meals.for_child(child.id) if m.photo_path})
+        counts = self.eraser.erase(child.id, names)
+        for name in names:      # fotos en disco (desarrollo local); en la base ya se borraron en la transacción
+            try:
+                self.photos.delete(name)
+            except OSError:
+                pass
+        self.bus.publish(FamilyDataErased(child_id=child.id, meals=counts["comidas"], supplements=counts["suplemento"],
+                                          hb_readings=counts["dosajes_hb"], photos=counts["fotos"]))
+        return counts
 
 
 class LogMeal:

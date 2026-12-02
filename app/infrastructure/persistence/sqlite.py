@@ -14,7 +14,13 @@ from contextlib import contextmanager
 from datetime import date, datetime
 from pathlib import Path
 
-from ...application.ports import ChildRepository, HbReadingRepository, MealRepository, SupplementRepository
+from ...application.ports import (
+    ChildRepository,
+    FamilyDataEraser,
+    HbReadingRepository,
+    MealRepository,
+    SupplementRepository,
+)
 from ...domain.models import Child, GeoPoint, HbReading, HbStatus, Meal, MealItem, MealStatus, SupplementLog
 
 SCHEMA = """
@@ -224,3 +230,22 @@ class SqliteHbReadingRepository(HbReadingRepository):
                           rule=r["rule"] or "", norm_version=r["norm_version"] or "", id=r["id"],
                           created_at=datetime.fromisoformat(r["created_at"]))
                 for r in rows]
+
+
+class SqlFamilyDataEraser(FamilyDataEraser):
+    """Funciona igual sobre SQLite y PostgreSQL: los dos implementan ``transaction()``."""
+
+    def __init__(self, db):
+        self.db = db
+
+    def erase(self, child_id: str, photo_names: list[str]) -> dict[str, int]:
+        counts = {}
+        with self.db.transaction():
+            for key, table in (("dosajes_hb", "hb_readings"), ("suplemento", "supplements"), ("comidas", "meals")):
+                counts[key] = self.db.query(f"SELECT COUNT(*) AS n FROM {table} WHERE child_id=?", (child_id,))[0]["n"]
+                self.db.execute(f"DELETE FROM {table} WHERE child_id=?", (child_id,))
+            for name in photo_names:     # fotos guardadas en la base (PostgreSQL en Render)
+                self.db.execute("DELETE FROM photos WHERE name=?", (name,))
+            self.db.execute("DELETE FROM children WHERE id=?", (child_id,))
+        counts["fotos"] = len(photo_names)
+        return counts

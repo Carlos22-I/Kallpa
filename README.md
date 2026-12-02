@@ -62,7 +62,7 @@ app/
 └── container.py     # Raíz de composición
 web/                 # App familiar y panel (HTML/JS sin build)
 data/                # Catálogo de alimentos, recetas, base de conocimiento, sectores
-tests/               # 141 pruebas
+tests/               # 185 pruebas
 docs/                # Visión, hoja de ruta, arquitectura (C4), 9 ADRs, IA responsable, Devpost, guion de video
 ```
 
@@ -107,6 +107,7 @@ Sin API key funciona la descripción por texto (modelo local). Con API key se ac
 | `GET` | `/api/familias/{codigo}` | Resumen: hierro de hoy, semana, adherencia, recetas |
 | `POST` | `/api/familias/{codigo}/comidas` | multipart: `foto` y/o `descripcion` → análisis |
 | `POST` | `/api/familias/{codigo}/suplemento` | `{ "dado": true, "nota": "..." }` |
+| `DELETE` | `/api/familias/{codigo}` | `{ "confirmacion": "<código>" }` → elimina los datos de la familia ([ADR-009](docs/adr/009-retencion-de-datos.md)) |
 | `POST` | `/api/asistente` | `{ "pregunta": "...", "codigo": "..." }` |
 | `GET` | `/api/panel/ninos` | Priorización con razones *(header `X-Panel-Token`)* |
 | `PATCH` | `/api/panel/ninos/{id}` | Esquema de suplemento y próximo control |

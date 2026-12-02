@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from .application.use_cases import (
     AskAssistant,
     ClassifyHemoglobin,
+    EraseFamilyData,
     GetAlerts,
     GetFamilySummary,
     GetHealthDashboard,
@@ -36,6 +37,7 @@ from .domain.services.hemoglobin import HbClassifier
 from .infrastructure.ai.resilient import ResilientAnalyzer, ResilientAssistant
 from .infrastructure.persistence.sqlite import (
     Database,
+    SqlFamilyDataEraser,
     SqliteChildRepository,
     SqliteHbReadingRepository,
     SqliteMealRepository,
@@ -79,6 +81,7 @@ class Container:
     update_clinical: UpdateChildClinical
     classify_hb: ClassifyHemoglobin
     record_hb: RecordHemoglobin
+    erase_family: EraseFamilyData
     plan_visits: PlanHomeVisits
     dashboard: GetHealthDashboard
     ask: AskAssistant
@@ -132,6 +135,7 @@ def build_container(cfg: Config, clock: Clock | None = None) -> Container:
         update_clinical=UpdateChildClinical(children, bus),
         classify_hb=classify_hb,
         record_hb=RecordHemoglobin(children, hb_readings, classify_hb, bus),
+        erase_family=EraseFamilyData(children, meals, SqlFamilyDataEraser(db), photos, bus, (cfg.demo_code,)),
         plan_visits=PlanHomeVisits(prioritize, territory),
         dashboard=GetHealthDashboard(prioritize, meals, clock),
         ask=AskAssistant(assistant, knowledge, children, clock),
