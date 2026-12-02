@@ -104,6 +104,10 @@ class LocalPhotoStorage(PhotoStorage):
         f = self.folder / name
         return f.read_bytes() if f.is_file() else None
 
+    def delete(self, name: str) -> None:
+        if PHOTO_NAME_RE.match(name):
+            (self.folder / name).unlink(missing_ok=True)
+
 
 class DbPhotoStorage(PhotoStorage):
     """Fotos guardadas en la base de datos (tabla photos). Sobreviven a reinicios y despliegues en Render."""
@@ -122,6 +126,10 @@ class DbPhotoStorage(PhotoStorage):
             return None
         rows = self.db.query("SELECT data FROM photos WHERE name=?", (name,))
         return bytes(rows[0]["data"]) if rows else None
+
+    def delete(self, name: str) -> None:
+        if PHOTO_NAME_RE.match(name):
+            self.db.execute("DELETE FROM photos WHERE name=?", (name,))
 
 
 class InMemoryEventBus(EventBus):
