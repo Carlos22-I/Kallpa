@@ -33,8 +33,10 @@ const Kallpa = (() => {
     constructor(el, center, zones = []) {
       this.map = L.map(el, { zoomControl: true }).setView([center.lat, center.lng], 15);
       if (zones.length) this.map.fitBounds(zones.map((z) => [z.lat, z.lng]), { padding: [20, 20] });
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19, attribution: "© OpenStreetMap",
+      // La política de uso de los mosaicos de OpenStreetMap exige el Referer: sin él responden 403 "Access blocked".
+      // El sitio manda Referrer-Policy: no-referrer, así que solo los mosaicos envían el origen (nunca la ruta).
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19, attribution: "© OpenStreetMap", referrerPolicy: "strict-origin-when-cross-origin",
       }).addTo(this.map);
       this.layer = L.layerGroup().addTo(this.map);
       this.kind = "leaflet";
