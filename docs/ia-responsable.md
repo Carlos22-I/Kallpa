@@ -16,7 +16,8 @@
 | Riesgo | Salvaguarda | Código |
 |---|---|---|
 | Cifras nutricionales inventadas | El LLM solo elige ids de un catálogo cerrado; el hierro se calcula con una tabla | `nutrition.py`, `to_plate_analysis` |
-| Diagnóstico o dosis por la app | El estado de Hb y el esquema los registra solo el personal; el asistente tiene prohibido dosificar | `UpdateChildClinical`, `ASSISTANT_PROMPT`, `conocimiento.md` |
+| Diagnóstico o dosis por la app | La clasificación de Hb es determinista (NTS 213) y la confirma el profesional (ADR-008); la IA no participa. El asistente tiene prohibido dosificar: toda pregunta de dosis recibe, por regla fija, la respuesta de que la indica el establecimiento | `HbClassifier`, `RecordHemoglobin`, `ASSISTANT_PROMPT`, `DOSE_RE` en `local.py` |
+| Información de salud sin respaldo | Los pasajes nuevos de la base de conocimiento citan la sección de la NTS 213; el asistente local muestra la fuente; una prueba verifica que la base no tenga dosis | `conocimiento.md`, `tests/test_asistente.py` |
 | Exceso de confianza en la foto | Confianza visible; estado "revisar" si es baja; la familia puede describir el plato | `LogMeal`, `familia.js` |
 | Personas en la foto | Flag `persona_visible` → la foto no se guarda | `LogMeal` |
 | Metadatos (GPS del celular) | Re-codificación sin EXIF | `LocalPhotoStorage` |

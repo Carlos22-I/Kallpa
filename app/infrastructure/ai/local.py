@@ -26,7 +26,9 @@ UNITS_G = {"cucharada": 15, "cucharadas": 15, "cucharadita": 5, "cucharaditas": 
 SOUP_WORDS = ("sopa", "caldo", "chupe", "lawa", "yaku", "aguadito", "sustancia")
 THICK_WORDS = ("segundo", "pure", "papilla", "aplastado", "espeso", "picado", "tortilla", "guiso", "saltado")
 QUECHUA = ("yawar", "wallpa", "aycha", "kinwa", "hawas", "runtu", "challwa", "quwi", "mikhun", "mikhurqan", "huk", "iskay")
-STOP = set("de la el los las y en a un una que se por con del al es hay mi su lo le para no muy".split())
+STOP = set("de la el los las y en a un una que se por con del al es hay mi su lo le para no muy "
+           "cuando como cual cuales donde quien cuanto cuanta cuantos cuantas "   # palabras de pregunta
+           "quiero puedo debo tengo hago hacer esta estoy".split())              # verbos que no dicen el tema
 
 
 def norm(t: str) -> str:
@@ -79,24 +81,151 @@ class LocalPlateAnalyzer(PlateAnalyzer):
         return float(g.group(1)) if g else f.portion_g
 
 
+SENTENCE_RE = re.compile(r"(?<=[.!?])\s+")
+# Frases de seguridad: si el pasaje elegido tiene una, va siempre en la respuesta (ADR-006).
+SAFETY = ("no da dosis", "no diagnostica", "de inmediato", "no lo dejes", "personal de salud", "la confirma")
+MAX_SENTENCES = 3
+STEM = 5          # raíz: "vomita"/"vómitos" → "vomit", "guardo"/"guardar" → "guard"
+SYNONYM_WEIGHT = 0.6
+# Sinónimos de la pregunta (por raíz) → raíz que usa la base de conocimiento. Pesan menos que la palabra original.
+QUERY_SYNONYMS = {"app": "kallp", "aplic": "kallp", "funci": "usar", "uso": "usar", "negra": "oscur",
+                  "negro": "oscur", "gesta": "embar", "embar": "gesta", "barri": "estom", "panza": "estom",
+                  "duele": "dolor", "doy": "dar", "darle": "dar", "deje": "dejas", "olvid": "dejas",
+                  "chisp": "micro", "pecho": "lacta", "seno": "lacta", "sinto": "senal"}
+# Frases de la pregunta → raíz que deben sumar ("¿cómo sé si tiene anemia?" busca las señales).
+PHRASE_SYNONYMS = {"como se si": "senal", "como saber": "senal", "mas hierro": "ricos"}
+# Preguntas por la forma ("¿cómo…?", "¿dónde…?") prefieren el pasaje cuyo título empieza igual.
+INTERROGATIVES = ("que es", "como", "cuando", "cuanto tiempo", "donde")
+# Pregunta por la cantidad del suplemento: SIEMPRE se responde con el pasaje que dice que la app no da dosis.
+DOSE_RE = re.compile(r"\b(dosis|cuant[oa]s? (gotas?|ml|mililitros?|cucharad\w*|cucharit\w*|sobres?|tabletas?|"
+                     r"jarabe|hierro|suplemento)|que cantidad|cantidad de (gotas|hierro|jarabe|suplemento))\b")
+DOSE_MARKER = "no da dosis"
+NO_INFO = "No tengo esa información. Consulta al personal de tu establecimiento de salud; ellos te orientarán."
+
+
+def _stem(w: str) -> str:
+    if len(w) > 4 and w.endswith("s"):      # plural: "sopas" → "sopa", "gotas" → "gota"
+        w = w[:-1]
+    return w[:STEM]
+
+
+def _tok(s: str) -> list[str]:
+    return [_stem(w) for w in re.findall(r"[a-z]+", norm(s)) if w not in STOP and len(w) > 2]
+
+
+def _words(s: str) -> str:
+    return " ".join(re.findall(r"[a-z]+", norm(s)))
+
+
+def query_terms(question: str) -> dict[str, float]:
+    """Raíces de la pregunta con su peso: 1 la palabra escrita, menos sus sinónimos."""
+    q = {w: 1.0 for w in _tok(question)}
+    for w in list(q):
+        if w in QUERY_SYNONYMS:
+            q.setdefault(QUERY_SYNONYMS[w], SYNONYM_WEIGHT)
+    nq = _words(question)
+    for phrase, t in PHRASE_SYNONYMS.items():
+        if phrase in nq:
+            q.setdefault(t, SYNONYM_WEIGHT)
+    return q
+
+
+def is_dose_question(question: str) -> bool:
+    return bool(DOSE_RE.search(_words(question)))
+
+
+SOURCE_RE = re.compile(r"\s*\[Fuente:\s*([^\]]+)\]\s*$")
+
+
+def pop_source(p: str) -> tuple[str, str]:
+    """'Texto. [Fuente: NTS 213, 5.4.3]' → ('Texto.', 'NTS 213, 5.4.3'). La fuente no cuenta para buscar."""
+    m = SOURCE_RE.search(p)
+    return (p[:m.start()], m.group(1).strip()) if m else (p, "")
+
+
+def split_passage(p: str) -> tuple[str, list[str]]:
+    """'Título: texto. Más texto.' → ('Título', ['Texto.', 'Más texto.'])."""
+    title, body = "", p
+    head, sep, rest = p.partition(": ")
+    if sep and len(head) <= 70 and "." not in head:
+        title, body = head, rest
+    sentences = [s.strip() for s in SENTENCE_RE.split(body) if s.strip()]
+    return title, sentences
+
+
+def _capitalize(s: str) -> str:
+    return s[:1].upper() + s[1:]
+
+
 class LocalAssistant(FamilyAssistant):
-    """Recuperación de pasajes con BM25 simplificado; responde con el pasaje más relevante."""
+    """Recuperación en dos pasos (E4-1): BM25 elige el pasaje y luego se responde solo con
+    las 1 a 3 frases que tocan la pregunta, no con el párrafo entero. Si el pasaje tiene
+    fuente (``[Fuente: …]``), se cita al final."""
 
     def answer(self, question, context):
-        passages = [p.strip() for p in context.split("\n\n") if p.strip()]
-        tok = lambda s: [w[:6] for w in re.findall(r"[a-z]+", norm(s)) if w not in STOP and len(w) > 2]
-        docs = [tok(p) for p in passages]
-        q = tok(question)
+        raw = [pop_source(p.strip()) for p in context.split("\n\n") if p.strip()]
+        passages, sources = [p for p, _ in raw], dict(raw)
+        docs = [_tok(p) for p in passages]
+        q = query_terms(question)
         N, avg = len(docs), sum(len(d) for d in docs) / max(1, len(docs))
         df = Counter(w for d in docs for w in set(d))
+        idf = lambda w: math.log(1 + (N - df[w] + 0.5) / (df[w] + 0.5))
+        nq = _words(question)
+        asks = [x for x in INTERROGATIVES if re.search(r"\b" + x + r"\b", nq)]
+
+        if is_dose_question(question):
+            best = next((p for p in passages if DOSE_MARKER in norm(p)), None)
+            if best:
+                return self._reply(best, q, idf, sources), "local"
+
         best, best_s = None, 0.0
         for p, d in zip(passages, docs):
             tf = Counter(d)
-            s = sum(math.log(1 + (N - df[w] + 0.5) / (df[w] + 0.5)) * tf[w] * 2.2 / (tf[w] + 1.2 * (0.25 + 0.75 * len(d) / avg))
-                    for w in q if w in tf)
+            s = sum(wq * idf(w) * tf[w] * 2.2 / (tf[w] + 1.2 * (0.25 + 0.75 * len(d) / avg))
+                    for w, wq in q.items() if w in tf)
+            if s <= 0:
+                continue
+            title = split_passage(p)[0]
+            # El título dice de qué trata el pasaje: "¿qué es la anemia?" debe ir a "Qué es la anemia".
+            s += 0.5 * sum(wq * idf(w) for w, wq in q.items() if w in set(_tok(title)))
+            if any(_words(title).startswith(x) for x in asks):
+                s += 1.5
             if s > best_s:
                 best, best_s = p, s
         if not best or best_s < 0.5:
-            return ("No tengo esa información. Consulta al personal de tu establecimiento de salud; "
-                    "ellos te orientarán."), "local"
-        return best, "local"
+            return NO_INFO, "local"
+        return self._reply(best, q, idf, sources), "local"
+
+    def _reply(self, passage: str, q: dict[str, float], idf, sources: dict[str, str]) -> str:
+        answer = self.extract(passage, q, idf)
+        source = sources.get(passage)
+        return f"{answer} (Fuente: {source})" if source else answer
+
+    @staticmethod
+    def extract(passage: str, q, idf) -> str:
+        weights = q if isinstance(q, dict) else {w: 1.0 for w in q}
+        title, sentences = split_passage(passage)
+        if len(sentences) <= 1:
+            return _capitalize(sentences[0]) if sentences else passage
+        if _words(title).startswith("como "):     # un procedimiento se responde completo, paso a paso
+            return " ".join(_capitalize(x) for x in sentences[:MAX_SENTENCES])
+        title_words = set(_tok(title))
+
+        def score(i: int, s: str) -> float:
+            words = set(_tok(s)) | (title_words if i == 0 else set())   # el título le da contexto a la primera frase
+            return sum(wq * idf(w) for w, wq in weights.items() if w in words)
+
+        scores = [score(i, s) for i, s in enumerate(sentences)]
+        top = max(scores)
+        if top <= 0:
+            chosen = {0}
+        else:
+            ranked = sorted(range(len(sentences)), key=lambda i: -scores[i])
+            chosen = {i for i in ranked[:MAX_SENTENCES] if scores[i] >= 0.35 * top}
+        safety = [i for i, s in enumerate(sentences) if any(m in norm(s) for m in SAFETY)]
+        for i in safety:
+            if i not in chosen:
+                if len(chosen) >= MAX_SENTENCES:
+                    chosen.remove(min(chosen - set(safety), key=lambda j: scores[j], default=max(chosen)))
+                chosen.add(i)
+        return " ".join(_capitalize(sentences[i]) for i in sorted(chosen))
