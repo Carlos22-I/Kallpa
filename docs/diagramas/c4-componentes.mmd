@@ -4,20 +4,20 @@ flowchart LR
       S["api/serializers.py (DTOs)"]
     end
     subgraph App["Aplicación"]
-      UC["Casos de uso<br/>RegisterChild · LogMeal · LogSupplement<br/>GetFamilySummary · PrioritizeChildren<br/>UpdateChildClinical · PlanHomeVisits<br/>GetAlerts · GetHealthDashboard · AskAssistant"]
-      PO["Puertos<br/>PlateAnalyzer · FamilyAssistant<br/>Child/Meal/SupplementRepository<br/>FoodCatalog · Territory · PhotoStorage<br/>EventBus · Clock"]
+      UC["Casos de uso<br/>RegisterChild · LogMeal · LogSupplement<br/>GetFamilySummary · PrioritizeChildren<br/>UpdateChildClinical · PlanHomeVisits<br/>GetAlerts · GetHealthDashboard · AskAssistant<br/><b>ClassifyHemoglobin · RecordHemoglobin</b><br/><b>EraseFamilyData</b>"]
+      PO["Puertos<br/>PlateAnalyzer · FamilyAssistant<br/>Child/Meal/SupplementRepository<br/><b>HbReadingRepository · FamilyDataEraser</b><br/>FoodCatalog · Territory · PhotoStorage<br/>EventBus · Clock"]
     end
     subgraph Dom["Dominio (puro)"]
-      M["Entidades<br/>Child · Meal · SupplementLog<br/>Food · PlateAnalysis · VisitRoute"]
-      DS["Servicios<br/>nutrition · risk<br/>recommender · routing"]
+      M["Entidades<br/>Child · Meal · SupplementLog · <b>HbReading</b><br/>Food · PlateAnalysis · VisitRoute"]
+      DS["Servicios<br/>nutrition · risk · recommender · routing<br/><b>hemoglobin (HbClassifier, HbNorm)</b>"]
     end
     subgraph Salida["Adaptadores de salida"]
       LLM["LLMPlateAnalyzer / LLMAssistant"]
       CL["ClaudeClient · OpenAICompatibleClient"]
-      LOC["LocalPlateAnalyzer · LocalAssistant (BM25)"]
+      LOC["LocalPlateAnalyzer · LocalAssistant<br/>(BM25 + extracción de frases)"]
       RES["ResilientAnalyzer / Assistant<br/>cadena + circuit breaker"]
-      SQL["Sqlite*Repository"]
-      MISC["JsonFoodCatalog · JsonTerritory<br/>LocalPhotoStorage · InMemoryEventBus<br/>LimaClock / FixedClock"]
+      SQL["Repositorios SQL · SqlFamilyDataEraser<br/>SQLite / PostgresDatabase"]
+      MISC["JsonFoodCatalog · JsonTerritory · load_hb_norm<br/>Local/DbPhotoStorage · InMemoryEventBus<br/>LimaClock / FixedClock"]
     end
     R --> UC --> PO
     UC --> DS --> M

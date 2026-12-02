@@ -1,19 +1,37 @@
 erDiagram
     CHILDREN ||--o{ MEALS : registra
     CHILDREN ||--o{ SUPPLEMENTS : registra
+    CHILDREN ||--o{ HB_READINGS : "tiene dosajes"
     CHILDREN {
         text id PK
         text family_code UK "K-XXXXXX, sin DNI"
         text alias
         date birth_date
         text sector
-        text hb_status "lo registra el establecimiento"
-        real hb_value
+        text hb_status "decisión del profesional (último dosaje)"
+        real hb_value "observado"
+        date hb_date
         text supplement_scheme
         date next_control
         real home_lat "aproximada, solo panel"
         real home_lng
         int consent
+    }
+    HB_READINGS {
+        text id PK
+        text child_id FK
+        date measured_on
+        real observed
+        int altitude_m "residencia últimos 4 meses"
+        real adjustment "Tabla 1"
+        real adjusted
+        int age_months "a la fecha del dosaje"
+        text suggested "NULL si la norma no da nivel"
+        text final_status
+        text professional
+        text reason "obligatorio si corrige"
+        text rule "tabla y fila aplicadas"
+        text norm_version
     }
     MEALS {
         text id PK

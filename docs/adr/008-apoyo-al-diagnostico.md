@@ -1,6 +1,6 @@
 # ADR-008: Apoyo al diagnóstico — clasificación de la hemoglobina según la norma
 
-- **Estado:** Propuesta · **Fecha:** 2026-11-30 · **Modifica:** [ADR-006](006-privacidad-y-no-diagnostico.md)
+- **Estado:** Propuesta (implementada el 2026-12-01; ver "Por qué sigue en propuesta") · **Fecha:** 2026-11-30 · **Modifica:** [ADR-006](006-privacidad-y-no-diagnostico.md)
 - **Fuente normativa:** NTS N.° 213-MINSA/DGIESP-2024, aprobada por la RM N.° 251-2024-MINSA y **modificada por la RM N.° 429-2024-MINSA**, que reemplaza las Tablas 1 y 13 ([`docs/referencias/`](../referencias/)).
 
 ## Contexto
@@ -64,6 +64,9 @@
 - Si el profesional cambia la sugerencia, el motivo es obligatorio y se publica el evento `HbClassificationOverridden`.
 - La altura por defecto es la del sector, y el profesional puede indicar otra si el niño vivió en otro lugar los últimos 4 meses.
 - `PATCH /api/panel/ninos/{id}` todavía acepta `estado_hb` por compatibilidad, pero el panel ya no lo usa para la hemoglobina.
+
+## Por qué sigue en propuesta (2026-12-01)
+El código está terminado y probado (PR #25), pero una decisión clínica no se acepta solo porque el código funciona. Se pasa a **Aceptada** cuando se cumplan los dos puntos abiertos de abajo: la revisión de la transcripción por un profesional de salud o por el docente, y la confirmación del docente de que esto es lo que esperaba por "diagnóstico". Hasta entonces la app ya lo dice: la clasificación es **sugerida**.
 
 ## Pendiente antes de aceptarla
 - ~~**Altura de cada sector**~~: hecho. Se tomó del modelo de elevación Copernicus GLO-90 para el punto aproximado de cada sector. **Villa Ampay (2,534 m) y Tamburco (2,612 m) pasan los 2,500 m, así que se les resta 1.8.** Bellavista (2,492 m) queda a 8 m del cambio de tramo. Hay que verificarlo con la Red de Salud Abancay.

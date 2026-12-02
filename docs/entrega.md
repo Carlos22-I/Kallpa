@@ -30,9 +30,38 @@ La página muestra dos versiones de los criterios (30/30/20/20 y 25/25/20/15/15)
 | IA y uso responsable (15) | "La IA percibe, el dominio calcula"; no diagnostica ni dosifica; privacidad; `docs/ia-responsable.md` |
 
 ## 4. Para el curso
-- [ ] `docs/arquitectura.md` (drivers, atributos de calidad, C4, vistas, patrones, SOLID, seguridad, pruebas, riesgos).
-- [ ] `docs/adr/` (7 ADRs) y `docs/diagramas/*.png`.
-- [ ] Defensa: ¿por qué el LLM no calcula el hierro? (ADR-004) ¿Qué pasa si cae la IA? (ADR-002) ¿Cómo evitan diagnosticar? (ADR-006)
+- [x] `docs/arquitectura.md` v1.1 (drivers, atributos de calidad QA1–QA12, C4, vistas dinámicas de la comida y del dosaje, datos, despliegue, patrones, SOLID, seguridad, pruebas, riesgos).
+- [x] `docs/adr/` (9 ADRs) y `docs/diagramas/*.png` (7 diagramas, regenerados el 1/12).
+- [ ] Ensayar la defensa (abajo) y dividir las preguntas entre los tres integrantes.
+
+### 4.1 Guion de defensa: "la IA no diagnostica, el sistema sí clasifica"
+
+**Idea en una frase:** *Kallpa no le pregunta a una IA si el niño tiene anemia. Aplica la tabla del MINSA, muestra la regla que usó y deja que la enfermera decida.*
+
+**Demostración (1 minuto, en el panel):**
+1. Elegir un niño de **Tamburco** de unos 10 meses y escribir **Hb 11.9** → "Ver clasificación sugerida".
+2. Mostrar la línea *"11.9 − 1.8 por altura (2,612 m) = Hb ajustada 10.1 g/dL → Anemia leve"* y abrir "Regla aplicada" (Tabla 1 y Tabla 13 de la RM 429-2024).
+3. Remarcar que **sin el ajuste por altura, 11.9 parecería normal**: ese es el error que el sistema evita.
+4. Cambiar la clasificación a "Sin anemia" **sin motivo** → el sistema lo rechaza. Escribir un motivo → se guarda y queda en el historial como "corregida".
+
+**Preguntas probables y respuesta corta:**
+
+| Pregunta | Respuesta | Respaldo |
+|---|---|---|
+| ¿El sistema diagnostica? | No. **Sugiere** la clasificación con la norma, y la decisión y la firma son del profesional. La pantalla dice "sugerida según la NTS 213". | ADR-008, `RecordHemoglobin` |
+| ¿Por qué no usar IA para eso? | Porque la norma ya es una regla exacta. Una regla determinista se puede probar contra la norma y auditar; un modelo estadístico podría equivocarse y no explica qué fila aplicó. Además no tenemos validación clínica para un modelo. | ADR-004, ADR-006, QA9 |
+| ¿Entonces dónde está la IA? | En la **percepción**: reconocer los alimentos de la foto o del texto (incluso en quechua) y conversar con la familia. Los números (hierro, Hb ajustada, clasificación) los calcula el dominio. | ADR-004, §7 |
+| ¿Cómo saben que las tablas están bien? | Están en `data/norma_hb.json` con su fuente y página. El archivo se valida al iniciar: si un tramo queda con un hueco o los umbrales se desordenan, la app no arranca. Hay pruebas para **cada borde** (9.4 y 9.5, 2,499 y 2,500 m…). Falta que un profesional compare la transcripción con el PDF, y por eso el ADR-008 sigue como *Propuesta*. | `tests/test_hemoglobina.py` |
+| ¿Y si la norma cambia? | Se edita el archivo versionado, no el código. Cada dosaje guarda la versión de la norma que se usó. | Patrón "reglas como datos" |
+| ¿Qué altura usan? | La de residencia de los últimos 4 meses, como pide la norma. Por defecto usamos la del sector, tomada de un modelo de elevación, y el profesional puede cambiarla. | NTS 213, 5.3.2 |
+| ¿Qué pasa si la enfermera no está de acuerdo? | Puede corregir, pero tiene que escribir el motivo. Queda registrado y se publica el evento `HbClassificationOverridden` para auditoría. | QA10 |
+| ¿Y en menores de 6 meses? | La norma no da niveles: el sistema sugiere "con anemia" y el profesional elige el nivel. | Tabla 13 |
+| ¿El asistente puede dar dosis? | No. Una regla fija detecta las preguntas de cantidad y responde que la indica el establecimiento, y una prueba verifica que la base de conocimiento no tenga dosis. | QA12, `DOSE_RE` |
+| ¿Qué pasa si cae la IA? | El circuit breaker corta tras 3 fallas y responde el modelo local. El apoyo al diagnóstico no depende de la IA. | ADR-002 |
+| ¿Cómo protegen los datos? | Código familiar sin DNI, fotos sin EXIF, la foto se descarta si aparece una persona, y la familia puede **eliminar sus datos** en una sola transacción. | ADR-006, ADR-009, QA11 |
+| ¿Qué falta para un piloto? | Validación clínica de las tablas, cuentas con roles para firmar la confirmación, convenio con la DIRESA y plazos de retención. | §12 de `arquitectura.md` |
+
+**Frase de cierre:** *"Usamos la IA donde agrega valor (entender un plato andino descrito en quechua) y reglas donde la norma ya es exacta (clasificar la hemoglobina). Así el sistema ayuda al personal de salud sin reemplazarlo."*
 
 ## 5. Cronograma (15 días)
 | Fechas | Tarea |

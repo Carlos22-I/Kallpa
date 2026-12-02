@@ -1,6 +1,6 @@
 # ADR-009: Retención y eliminación de datos
 
-- **Estado:** Propuesta · **Fecha:** 2026-11-30 · **Relacionada con:** [ADR-003](003-sqlite-a-postgresql.md), [ADR-006](006-privacidad-y-no-diagnostico.md)
+- **Estado:** Propuesta (punto 3 implementado el 2026-12-01) · **Fecha:** 2026-11-30 · **Relacionada con:** [ADR-003](003-sqlite-a-postgresql.md), [ADR-006](006-privacidad-y-no-diagnostico.md)
 
 ## Contexto
 - Con PostgreSQL en Neon ([ADR-003](003-sqlite-a-postgresql.md)) los datos ya **persisten**. Pero no hay una política que diga **cuánto tiempo** se guardan ni **cuándo se borran**.
@@ -21,6 +21,16 @@
 2. **Caso de uso `PurgeExpiredData`**, con el reloj inyectado como el resto del dominio. Se ejecuta al iniciar la app y, en producción, con una tarea programada.
 3. **"Eliminar mis datos"** en la app familiar: con el código familiar y una confirmación se borran el niño, sus comidas, el suplemento y las fotos, en una sola transacción. **Implementado (2026-12-01):** `DELETE /api/familias/{codigo}` con `{"confirmacion": "<código>"}`. También borra los dosajes de hemoglobina (ADR-008). El código de demostración (`DEMO_CODE`) está protegido para que el jurado no lo pierda. Los agregados anónimos antes de borrar quedan para después del 7/12.
 4. **"Descargar mis datos"** en JSON (prioridad *debería*).
+
+## Estado (2026-12-01)
+| Punto | Estado |
+|---|---|
+| 1. Plazos de conservación | **Sin decidir:** depende de la decisión D4 de [`vision.md`](../vision.md) y, en un piloto, del convenio con la DIRESA |
+| 2. `PurgeExpiredData` | No implementado (prioridad *podría*, issue #20) |
+| 3. Eliminar mis datos | **Implementado** (PR #26): `DELETE /api/familias/{codigo}`, una transacción, código de demo protegido |
+| 4. Descargar mis datos | No implementado; queda para después del 7/12 |
+
+Sigue en propuesta porque los plazos (punto 1) son una decisión del equipo y de la DIRESA, no técnica.
 
 ## Consecuencias
 - ➕ Cumple la minimización de datos y da control a la familia.
