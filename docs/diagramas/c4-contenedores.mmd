@@ -5,12 +5,11 @@ flowchart TB
     end
     subgraph Servidor["Servidor (Render / Docker)"]
       API["API Kallpa<br/>Python 3.12 + Flask<br/>monolito hexagonal"]
-      DB[("SQLite<br/>niños, comidas, suplemento<br/>→ PostgreSQL")]
-      FS[("Fotos sin EXIF<br/>→ almacenamiento de objetos")]
-      DATA[("Catálogo de alimentos,<br/>recetas, base de conocimiento<br/>(JSON/MD versionados)")]
+      DB[("PostgreSQL (Neon) en producción<br/>SQLite en local<br/>niños, comidas, suplemento,<br/>dosajes de Hb, fotos")]
+      DATA[("Archivos versionados<br/>catálogo de alimentos, recetas,<br/>base de conocimiento (NTS 213),<br/>norma de Hb, sectores con altura")]
     end
     EXT["LLM multimodal externo"]
     A -- "REST + multipart" --> API
     P -- "REST + X-Panel-Token" --> API
-    API --> DB & FS & DATA
+    API --> DB & DATA
     API -- "HTTPS · timeout 20 s · circuit breaker" --> EXT
