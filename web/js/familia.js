@@ -34,9 +34,35 @@
         body: JSON.stringify({ alias: $("n-alias").value, nacimiento: $("n-nac").value, sector: $("n-sector").value,
           cuidador: $("n-cuid").value, consentimiento: $("n-ok").checked }),
       });
-      toast(`Tu código es ${r.codigo}. ¡Anótalo!`);
       await enter(r.codigo);
+      showCode(r.codigo, r.alias);
     } catch (err) { toast(err.message); }
+  };
+
+  /* El código se muestra en un diálogo que no desaparece solo: antes era un aviso de 2.6 s y se perdía. */
+  function showCode(c, alias) {
+    const d = $("d-codigo");
+    $("d-code").textContent = c; $("d-alias").textContent = alias;
+    $("d-ok").checked = false; $("d-seguir").disabled = true;
+    if (typeof d.showModal === "function") d.showModal();
+    else { d.setAttribute("open", ""); }
+  }
+  $("d-ok").onchange = () => { $("d-seguir").disabled = !$("d-ok").checked; };
+  $("d-seguir").onclick = () => { const d = $("d-codigo"); if (d.close) d.close(); else d.removeAttribute("open"); };
+  // Esc no lo cierra hasta que la familia confirme que lo anotó.
+  $("d-codigo").addEventListener("cancel", (e) => { if (!$("d-ok").checked) e.preventDefault(); });
+  $("d-copiar").onclick = async () => {
+    const c = $("d-code").textContent;
+    try {
+      await navigator.clipboard.writeText(c);
+      toast("Código copiado");
+    } catch (_) {
+      // Sin permiso de portapapeles (http o navegador antiguo): se selecciona para copiar a mano.
+      const range = document.createRange(); range.selectNodeContents($("d-code"));
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
+      toast("Mantén presionado el código para copiarlo");
+    }
+    $("d-ok").checked = true; $("d-seguir").disabled = false;
   };
   $("salir").onclick = (e) => { e.preventDefault(); try { localStorage.removeItem("kallpa_codigo"); } catch (_) { } location.href = "/"; };
 
@@ -55,7 +81,7 @@
     const n = data.nino;
     const pct = data.referencia_hierro_mg ? Math.min(100, Math.round((100 * data.hierro_hoy_mg) / data.referencia_hierro_mg)) : 0;
     $("kpis").innerHTML = `
-      <div class="card kpi"><div class="l">Niño/a</div><div class="v">${esc(n.alias)}</div><div class="l">${edadTexto(data.edad_meses)} ·${esc(n.sector)} · código <b>${esc(n.codigo)}</b></div></div>
+      <div class="card kpi"><div class="l">Niño/a</div><div class="v">${esc(n.alias)}</div><div class="l">${edadTexto(data.edad_meses)} ·${esc(n.sector)} · <span style="white-space:nowrap">código <b>${esc(n.codigo)}</b></span></div></div>
       <div class="card kpi"><div class="l">Hierro de las comidas hoy</div><div class="v">${data.hierro_hoy_mg} <small style="font-size:14px">/ ${data.referencia_hierro_mg} mg</small></div>
         <div class="gauge"><span style="width:${pct}%"></span></div><div class="l">${pct}% de la referencia diaria</div></div>
       <div class="card kpi"><div class="l">Suplemento (14 días)</div><div class="v">${data.adherencia_14d}%</div><div class="l">${data.suplemento_hoy ? "✅ Hoy ya le diste" : "⏰ Falta registrar hoy"}</div></div>
