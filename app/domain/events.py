@@ -43,3 +43,12 @@ class PhotoDiscardedForPrivacy(DomainEvent):
 class ChildStatusUpdated(DomainEvent):
     child_id: str
     hb_status: str
+
+
+@dataclass(frozen=True)
+class HbClassificationOverridden(DomainEvent):
+    """El profesional cambió la clasificación sugerida por la norma: queda para auditoría."""
+    child_id: str
+    suggested: str
+    final: str
+    reason: str

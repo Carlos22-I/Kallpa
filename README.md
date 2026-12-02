@@ -62,7 +62,7 @@ app/
 └── container.py     # Raíz de composición
 web/                 # App familiar y panel (HTML/JS sin build)
 data/                # Catálogo de alimentos, recetas, base de conocimiento, sectores
-tests/               # 66 pruebas
+tests/               # 141 pruebas
 docs/                # Visión, hoja de ruta, arquitectura (C4), 9 ADRs, IA responsable, Devpost, guion de video
 ```
 
@@ -109,7 +109,10 @@ Sin API key funciona la descripción por texto (modelo local). Con API key se ac
 | `POST` | `/api/familias/{codigo}/suplemento` | `{ "dado": true, "nota": "..." }` |
 | `POST` | `/api/asistente` | `{ "pregunta": "...", "codigo": "..." }` |
 | `GET` | `/api/panel/ninos` | Priorización con razones *(header `X-Panel-Token`)* |
-| `PATCH` | `/api/panel/ninos/{id}` | Registro clínico del establecimiento |
+| `PATCH` | `/api/panel/ninos/{id}` | Esquema de suplemento y próximo control |
+| `POST` | `/api/panel/ninos/{id}/hemoglobina/sugerencia` | `{ "hb_valor": 11.9, "hb_fecha"?, "altitud_msnm"? }` → Hb ajustada y clasificación sugerida (NTS 213, [ADR-008](docs/adr/008-apoyo-al-diagnostico.md)); no guarda |
+| `POST` | `/api/panel/ninos/{id}/hemoglobina` | Lo anterior + `estado_final`, `profesional` y `motivo` (obligatorio si cambia la sugerencia) |
+| `GET` | `/api/panel/ninos/{id}/hemoglobina` | Historial de dosajes con sugerencia y decisión |
 | `GET` | `/api/panel/alertas` | Alertas de los últimos 7 días |
 | `POST` | `/api/panel/visitas` | Ruta de visitas optimizada |
 | `GET` | `/api/panel/resumen` | KPIs |

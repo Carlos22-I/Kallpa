@@ -97,7 +97,7 @@ def test_reset_borra_en_orden_de_claves_foraneas():
     start = len(log)
     db.reset()
     deletes = [e[1] for e in log[start:] if e[0] == "exec"]
-    assert deletes == ["DELETE FROM supplements", "DELETE FROM meals", "DELETE FROM photos", "DELETE FROM children"]
+    assert deletes == ["DELETE FROM hb_readings", "DELETE FROM supplements", "DELETE FROM meals", "DELETE FROM photos", "DELETE FROM children"]
 
 
 def test_redact_oculta_la_contrasena():

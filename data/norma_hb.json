@@ -1,0 +1,34 @@
+{
+  "_nota": "Transcripción de las Tablas 1 y 13 vigentes de la NTS 213. La RM 429-2024 es un escaneo: un profesional de salud debe comparar estos valores con el PDF (docs/referencias/) antes de usarlos fuera de la demo. Ver ADR-008.",
+  "version": "NTS 213-MINSA/DGIESP-2024 (RM 251-2024-MINSA), Tablas 1 y 13 modificadas por la RM 429-2024-MINSA",
+  "ajuste_altitud": {
+    "fuente": "RM 429-2024-MINSA, Tabla 1, p. 4",
+    "regla": "Se resta del valor observado según la altura de residencia de los últimos 4 meses (NTS 213, 5.3.2)",
+    "tramos": [
+      {"desde_m": 1,    "hasta_m": 499,  "restar": 0.0},
+      {"desde_m": 500,  "hasta_m": 999,  "restar": 0.4},
+      {"desde_m": 1000, "hasta_m": 1499, "restar": 0.8},
+      {"desde_m": 1500, "hasta_m": 1999, "restar": 1.1},
+      {"desde_m": 2000, "hasta_m": 2499, "restar": 1.4},
+      {"desde_m": 2500, "hasta_m": 2999, "restar": 1.8},
+      {"desde_m": 3000, "hasta_m": 3499, "restar": 2.1},
+      {"desde_m": 3500, "hasta_m": 3999, "restar": 2.5},
+      {"desde_m": 4000, "hasta_m": 4499, "restar": 2.9},
+      {"desde_m": 4500, "hasta_m": 4999, "restar": 3.3},
+      {"desde_m": 5000, "hasta_m": 5500, "restar": 4.0}
+    ]
+  },
+  "umbrales": {
+    "fuente": "RM 429-2024-MINSA, Tabla 13, p. 9 (valores hasta 500 m s. n. m., se comparan con la hemoglobina ajustada)",
+    "grupos": [
+      {"grupo": "Menor de 2 meses (a término)", "desde_meses": 0, "hasta_meses": 1,
+       "anemia_menor_a": 13.5, "con_niveles": false},
+      {"grupo": "2 a 5 meses", "desde_meses": 2, "hasta_meses": 5,
+       "anemia_menor_a": 9.5, "con_niveles": false},
+      {"grupo": "6 a 23 meses", "desde_meses": 6, "hasta_meses": 23,
+       "severa_menor_a": 7.0, "moderada_menor_a": 9.5, "leve_menor_a": 10.5, "con_niveles": true},
+      {"grupo": "24 a 59 meses", "desde_meses": 24, "hasta_meses": 59,
+       "severa_menor_a": 7.0, "moderada_menor_a": 10.0, "leve_menor_a": 11.0, "con_niveles": true}
+    ]
+  }
+}

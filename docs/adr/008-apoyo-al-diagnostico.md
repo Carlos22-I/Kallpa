@@ -57,7 +57,15 @@
 - ➖ Saber quién confirmó requiere cuentas (no entran antes del 7/12). **Mientras tanto** se registra el nombre del profesional en un campo de texto.
 - ➖ Si la norma cambia, hay que actualizar el archivo y las pruebas. Se mitiga guardando la versión de la norma junto a cada clasificación.
 
+## Implementación (2026-12-01)
+- Dominio: `app/domain/services/hemoglobin.py` (`HbClassifier`). Valida el archivo de la norma al iniciar: tramos contiguos y umbrales ordenados.
+- Casos de uso: `ClassifyHemoglobin` (vista previa, no guarda) y `RecordHemoglobin` (confirma o corrige). Tabla `hb_readings` con el valor observado, la altura, el ajuste, el valor ajustado, la sugerencia, la decisión, el profesional, el motivo, la regla y la versión de la norma.
+- La edad se calcula a la **fecha del dosaje**, no a la de hoy. Un dosaje antiguo cargado tarde queda en el historial, pero no reemplaza el estado actual del niño.
+- Si el profesional cambia la sugerencia, el motivo es obligatorio y se publica el evento `HbClassificationOverridden`.
+- La altura por defecto es la del sector, y el profesional puede indicar otra si el niño vivió en otro lugar los últimos 4 meses.
+- `PATCH /api/panel/ninos/{id}` todavía acepta `estado_hb` por compatibilidad, pero el panel ya no lo usa para la hemoglobina.
+
 ## Pendiente antes de aceptarla
-- **Altura de cada sector:** hoy `data/abancay.json` solo tiene coordenadas. Si algún sector pasa los 2,500 m, el ajuste es 1.8 y no 1.4, así que hay que agregar la altura de cada sector y verificarla.
+- ~~**Altura de cada sector**~~: hecho. Se tomó del modelo de elevación Copernicus GLO-90 para el punto aproximado de cada sector. **Villa Ampay (2,534 m) y Tamburco (2,612 m) pasan los 2,500 m, así que se les resta 1.8.** Bellavista (2,492 m) queda a 8 m del cambio de tramo. Hay que verificarlo con la Red de Salud Abancay.
 - **Revisar la transcripción:** que un profesional de salud o el docente compare las tablas de arriba contra los PDF. El texto de la RM 429 es un escaneo y la tabla tuvo que reconstruirse.
 - Confirmar con el docente que esto es lo que espera por "diagnóstico".

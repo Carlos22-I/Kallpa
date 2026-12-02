@@ -1,16 +1,17 @@
 {
   "_nota": "Sectores y establecimientos con coordenadas APROXIMADAS para la demo. Reemplazar con RENIPRESS (MINSA) y la sectorización oficial de la Red de Salud Abancay antes de un piloto.",
+  "_fuente_altitud": "Altitud en m s. n. m. del punto de referencia de cada sector: modelo digital de elevación Copernicus GLO-90 (resolución 90 m), consultado con la API de elevación de Open-Meteo el 2026-12-01. Como las coordenadas son aproximadas, verificar con la Red de Salud Abancay; Bellavista (2,492 m) está a 8 m del cambio de tramo de la Tabla 1.",
   "centro": {"lat": -13.6339, "lng": -72.8814},
-  "establecimiento": {"nombre": "Establecimiento de salud (referencial)", "lat": -13.6318, "lng": -72.8752},
+  "establecimiento": {"nombre": "Establecimiento de salud (referencial)", "lat": -13.6318, "lng": -72.8752, "altitud_msnm": 2449},
   "sectores": [
-    {"nombre": "Centro histórico", "lat": -13.6339, "lng": -72.8814},
-    {"nombre": "Las Américas", "lat": -13.6448, "lng": -72.8868},
-    {"nombre": "Villa Ampay", "lat": -13.6245, "lng": -72.8790},
-    {"nombre": "Tamburco", "lat": -13.6195, "lng": -72.8705},
-    {"nombre": "Patibamba", "lat": -13.6425, "lng": -72.8765},
-    {"nombre": "Condebamba", "lat": -13.6395, "lng": -72.8905},
-    {"nombre": "Centenario", "lat": -13.6295, "lng": -72.8860},
-    {"nombre": "Bellavista", "lat": -13.6285, "lng": -72.8775},
-    {"nombre": "Llañucancha", "lat": -13.6480, "lng": -72.8960}
+    {"nombre": "Centro histórico", "lat": -13.6339, "lng": -72.8814, "altitud_msnm": 2420},
+    {"nombre": "Las Américas", "lat": -13.6448, "lng": -72.8868, "altitud_msnm": 2278},
+    {"nombre": "Villa Ampay", "lat": -13.6245, "lng": -72.879, "altitud_msnm": 2534},
+    {"nombre": "Tamburco", "lat": -13.6195, "lng": -72.8705, "altitud_msnm": 2612},
+    {"nombre": "Patibamba", "lat": -13.6425, "lng": -72.8765, "altitud_msnm": 2386},
+    {"nombre": "Condebamba", "lat": -13.6395, "lng": -72.8905, "altitud_msnm": 2304},
+    {"nombre": "Centenario", "lat": -13.6295, "lng": -72.886, "altitud_msnm": 2465},
+    {"nombre": "Bellavista", "lat": -13.6285, "lng": -72.8775, "altitud_msnm": 2492},
+    {"nombre": "Llañucancha", "lat": -13.648, "lng": -72.896, "altitud_msnm": 2192}
   ]
 }

@@ -6,12 +6,14 @@ from datetime import date, timedelta
 
 from ..domain.events import (
     ChildStatusUpdated,
+    HbClassificationOverridden,
     MealLogged,
     PhotoDiscardedForPrivacy,
     SideEffectReported,
     SupplementSkipped,
 )
-from ..domain.models import Child, GeoPoint, HbStatus, Meal, MealStatus, SupplementLog, local_date
+from ..domain.models import Child, GeoPoint, HbReading, HbStatus, Meal, MealStatus, SupplementLog, local_date
+from ..domain.services.hemoglobin import MAX_ALTITUDE_M, HbClassification, HbClassifier, OutOfNorm
 from ..domain.services.nutrition import build_items, evaluate_meal
 from ..domain.services.recommender import recommend
 from ..domain.services.risk import adherence, adherence_trend, diet_score, score_child
@@ -22,6 +24,7 @@ from .ports import (
     EventBus,
     FamilyAssistant,
     FoodCatalog,
+    HbReadingRepository,
     MealRepository,
     PhotoStorage,
     PlateAnalyzer,
@@ -255,6 +258,103 @@ class UpdateChildClinical:
         self.children.save(c)
         self.bus.publish(ChildStatusUpdated(child_id=c.id, hb_status=c.hb_status.value))
         return c
+
+
+HB_MIN, HB_MAX = 3.0, 20.0
+FINAL_STATES = (HbStatus.SIN_ANEMIA, HbStatus.LEVE, HbStatus.MODERADA, HbStatus.SEVERA)
+
+
+class ClassifyHemoglobin:
+    """Apoyo al diagnóstico (ADR-008): calcula la hemoglobina ajustada y la clasificación SUGERIDA.
+
+    No guarda nada: es la vista previa que ve el profesional antes de confirmar.
+    """
+
+    def __init__(self, children: ChildRepository, territory: Territory, classifier: HbClassifier, clock: Clock):
+        self.children, self.territory, self.classifier, self.clock = children, territory, classifier, clock
+
+    def child(self, child_id: str) -> Child:
+        c = self.children.get(child_id)
+        if not c:
+            raise NotFound("Niño no encontrado")
+        return c
+
+    def execute(self, child_id: str, hb_value, hb_date=None, altitude_m=None) -> HbClassification:
+        return self.for_child(self.child(child_id), hb_value, hb_date, altitude_m)[0]
+
+    def for_child(self, c: Child, hb_value, hb_date=None, altitude_m=None) -> tuple[HbClassification, date]:
+        try:
+            value = float(hb_value)
+        except (TypeError, ValueError) as e:
+            raise ValidationError("Indique el valor de hemoglobina en g/dL.") from e
+        if not HB_MIN <= value <= HB_MAX:
+            raise ValidationError("Valor de hemoglobina fuera de rango (3-20 g/dL).")
+        today = self.clock.today()
+        try:
+            measured = today if _blank(hb_date) else date.fromisoformat(hb_date)
+        except (TypeError, ValueError) as e:
+            raise ValidationError("Fecha del dosaje inválida (use AAAA-MM-DD).") from e
+        if measured > today:
+            raise ValidationError("La fecha del dosaje no puede ser futura.")
+        if measured < c.birth_date:
+            raise ValidationError("La fecha del dosaje es anterior al nacimiento.")
+        if _blank(altitude_m):
+            alt = self.territory.sector_altitude(c.sector)
+            if alt is None:
+                raise ValidationError("No se conoce la altura del sector: indique la altura de residencia.")
+        else:
+            try:
+                alt = int(altitude_m)
+            except (TypeError, ValueError) as e:
+                raise ValidationError("La altura debe ser un número entero de metros.") from e
+            if not 0 <= alt <= MAX_ALTITUDE_M:
+                raise ValidationError(f"Altura fuera de rango (0-{MAX_ALTITUDE_M} m s. n. m.).")
+        try:
+            return self.classifier.classify(value, alt, c.age_months(measured)), measured
+        except OutOfNorm as e:
+            raise ValidationError(str(e)) from e
+
+
+class RecordHemoglobin:
+    """El profesional confirma o corrige la sugerencia. Se guarda todo para auditoría (ADR-008, punto 5)."""
+
+    def __init__(self, children: ChildRepository, readings: HbReadingRepository, classify: ClassifyHemoglobin,
+                 bus: EventBus):
+        self.children, self.readings, self.classify, self.bus = children, readings, classify, bus
+
+    def execute(self, child_id: str, hb_value, final_status, professional, reason="", hb_date=None,
+                altitude_m=None) -> tuple[HbReading, Child]:
+        c = self.classify.child(child_id)
+        result, measured = self.classify.for_child(c, hb_value, hb_date, altitude_m)
+        try:
+            final = HbStatus(final_status)
+        except ValueError as e:
+            raise ValidationError("Elija la clasificación final.") from e
+        if final not in FINAL_STATES:
+            raise ValidationError("La clasificación final debe ser sin anemia, leve, moderada o severa.")
+        who = "" if _blank(professional) else " ".join(str(professional).split())[:80]
+        if len(who) < 3:
+            raise ValidationError("Indique el nombre del profesional que confirma.")
+        why = "" if _blank(reason) else str(reason).strip()[:300]
+
+        reading = HbReading(child_id=c.id, measured_on=measured, observed=result.observed,
+                            altitude_m=result.altitude_m, adjustment=result.adjustment, adjusted=result.adjusted,
+                            age_months=result.age_months, suggested=result.suggested, final=final,
+                            professional=who, reason=why, rule=result.rule, norm_version=result.norm_version)
+        if reading.overridden and len(why) < 5:
+            raise ValidationError("Si cambia la clasificación sugerida, indique el motivo.")
+
+        self.readings.add(reading)
+        # Un dosaje antiguo cargado tarde queda en el historial, pero no reemplaza al más reciente.
+        if c.hb_date is None or measured >= c.hb_date:
+            c.hb_value, c.hb_date, c.hb_status = result.observed, measured, final
+            self.children.save(c)
+            self.bus.publish(ChildStatusUpdated(child_id=c.id, hb_status=final.value))
+        if reading.overridden:
+            self.bus.publish(HbClassificationOverridden(
+                child_id=c.id, suggested=result.suggested.value if result.suggested else "con_anemia",
+                final=final.value, reason=why))
+        return reading, c
 
 
 class PlanHomeVisits:
