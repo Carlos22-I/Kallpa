@@ -1,4 +1,4 @@
-/* Panel del establecimiento de salud: priorización, registro clínico, ruta de visitas y alertas. */
+/* Panel del establecimiento de salud: priorización, apoyo al diagnóstico (ADR-008), ruta de visitas y alertas. */
 (async () => {
   const { api, toast, esc, edadTexto, createMap, HB_COLOR } = Kallpa;
   const $ = (id) => document.getElementById(id);
@@ -26,6 +26,8 @@
   const cfg = await api("/api/config");
   $("f-sector").innerHTML = `<option value="">Todos los sectores</option>` + cfg.sectores.map((s) => `<option>${esc(s.nombre)}</option>`).join("");
   const map = createMap($("map"), cfg.centro, cfg.sectores);
+  const ALT = Object.fromEntries(cfg.sectores.map((s) => [s.nombre, s.altitud_msnm]));
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" }).format(new Date());   // AAAA-MM-DD en hora de Perú
   let rows = [], route = null;
 
   const spark = (arr) => `<span class="spark" title="Tendencia de adherencia (21 días)">${arr.map((v) => `<i style="height:${Math.max(2, v * 22)}px;opacity:${0.35 + v * 0.65}"></i>`).join("")}</span>`;
@@ -43,27 +45,101 @@
           Adherencia: <b>${r.adherencia_14d ?? "—"}${r.adherencia_14d != null ? "%" : ""}</b> ${r.tendencia_adherencia.length ? spark(r.tendencia_adherencia) : ""}
           · Dieta 7 d: <b>${r.puntaje_dieta_7d ?? "—"}</b> · Código: ${esc(n.codigo)}
         </div>
-        <details class="edit"><summary>Registrar resultado del establecimiento</summary>
+        <details class="edit hb" data-kid="${n.id}"><summary>Registrar dosaje de hemoglobina</summary>
           <div class="formgrid">
-            <div><label>Estado de hemoglobina</label><select data-f="estado_hb">${Object.entries(HB).map(([k, v]) => `<option value="${k}" ${k === n.estado_hb ? "selected" : ""}>${v}</option>`).join("")}</select></div>
-            <div><label>Hb (g/dL)</label><input type="number" step="0.1" data-f="hb_valor" value="${n.hb_valor ?? ""}"></div>
-            <div><label>Fecha del dosaje</label><input type="date" data-f="hb_fecha" value="${n.hb_fecha ?? ""}"></div>
+            <div><label>Hb observada (g/dL)</label><input type="number" step="0.1" min="3" max="20" data-h="hb_valor"></div>
+            <div><label>Fecha del dosaje</label><input type="date" data-h="hb_fecha" value="${today}" max="${today}"></div>
+            <div><label>Altura de residencia (m s. n. m.)</label><input type="number" step="1" min="0" max="5500" data-h="altitud_msnm" placeholder="${ALT[n.sector] ?? ""} (sector)"></div>
+          </div>
+          <p class="muted" style="margin:4px 0 0">La norma usa la altura donde vivió el niño los últimos 4 meses. Si es la del sector, deje la casilla vacía.</p>
+          <div class="row" style="margin-top:8px"><button class="btn sec" data-suggest="${n.id}">Ver clasificación sugerida</button></div>
+          <div class="hb-res"></div>
+          <div class="hb-hist"></div>
+        </details>
+        <details class="edit"><summary>Suplemento y próximo control</summary>
+          <div class="formgrid">
             <div><label>Próximo control</label><input type="date" data-f="proximo_control" value="${n.proximo_control ?? ""}"></div>
           </div>
           <label>Esquema de suplemento indicado</label><input type="text" data-f="esquema_suplemento" value="${esc(n.esquema_suplemento)}">
-          <div class="row" style="margin-top:8px"><button class="btn" data-save="${n.id}">Guardar</button><span class="muted">Kallpa no calcula diagnósticos: registra lo determinado por el establecimiento.</span></div>
+          <div class="row" style="margin-top:8px"><button class="btn" data-save="${n.id}">Guardar</button><span class="muted">El esquema lo indica el establecimiento; Kallpa no calcula dosis.</span></div>
         </details>
       </div>`;
     }).join("") || '<p class="muted">Sin niños registrados.</p>';
   }
 
+  /* ---------- Apoyo al diagnóstico (ADR-008): sugerencia según la NTS 213, confirmada por el profesional ---------- */
+  const hbBody = (box) => {
+    const body = {};
+    box.querySelectorAll("[data-h]").forEach((el) => {
+      const v = el.value.trim();
+      if (v !== "") body[el.dataset.h] = el.type === "number" ? +v : v;
+    });
+    return body;
+  };
+  const fmt = (x) => Number(x).toFixed(1);
+  const lastPro = () => { try { return sessionStorage.getItem("kallpa_profesional") || ""; } catch (_) { return ""; } };
+
+  function renderSuggestion(box, s) {
+    const options = Object.entries(HB).filter(([k]) => k !== "sin_dato")
+      .map(([k, v]) => `<option value="${k}" ${k === s.sugerencia ? "selected" : ""}>${v}</option>`).join("");
+    box.querySelector(".hb-res").innerHTML = `<div class="${s.con_anemia ? "result warn" : "result"}">
+      <div>Hb observada <b>${fmt(s.hb_observada)}</b> − ${fmt(s.ajuste_altitud)} por altura (${s.altitud_msnm.toLocaleString("es-PE")} m) = <b>Hb ajustada ${fmt(s.hb_ajustada)} g/dL</b></div>
+      <div style="margin-top:4px">Clasificación sugerida según la NTS 213: <b>${esc(s.sugerencia_texto)}</b> <span class="muted">(${esc(s.grupo_edad)})</span></div>
+      <details style="margin-top:4px"><summary class="muted">Regla aplicada</summary><div class="muted">${esc(s.regla)}</div></details>
+      <div class="formgrid" style="margin-top:6px">
+        <div><label>Clasificación final</label><select data-c="estado_final">${s.requiere_nivel ? '<option value="" selected>Elija el nivel…</option>' : ""}${options}</select></div>
+        <div><label>Profesional que confirma</label><input type="text" data-c="profesional" maxlength="80" value="${esc(lastPro())}" placeholder="Nombre y cargo"></div>
+      </div>
+      <label>Motivo <span class="muted">(obligatorio si cambia la sugerencia)</span></label><input type="text" data-c="motivo" maxlength="300">
+      <div class="row" style="margin-top:8px"><button class="btn" data-confirm>Confirmar y guardar</button>
+        <span class="muted">${esc(s.aviso)}</span></div>
+    </div>`;
+  }
+
+  async function loadHistory(box) {
+    try {
+      const h = await papi(`/ninos/${box.dataset.kid}/hemoglobina`);
+      box.querySelector(".hb-hist").innerHTML = h.length ? `<div class="muted" style="margin-top:8px"><b>Dosajes registrados</b>${h.slice(0, 5).map((r) =>
+        `<div>${esc(r.fecha)} · ${fmt(r.hb_observada)} → ${fmt(r.hb_ajustada)} g/dL · <b>${esc(r.estado_final_texto)}</b>${r.corregida ? ` (sugerida: ${esc(r.sugerencia_texto)}; motivo: ${esc(r.motivo)})` : ""} · ${esc(r.profesional)}</div>`).join("")}</div>` : "";
+    } catch (err) { toast(err.message); }
+  }
+
+  // "toggle" no burbujea: se escucha en la fase de captura.
+  $("ninos").addEventListener("toggle", (e) => {
+    if (e.target.matches("details.hb") && e.target.open) loadHistory(e.target);
+  }, true);
+
+  // Si cambia el valor, la fecha o la altura, la sugerencia mostrada ya no corresponde.
+  $("ninos").addEventListener("input", (e) => {
+    const box = e.target.closest("details.hb");
+    if (box && e.target.matches("[data-h]")) box.querySelector(".hb-res").innerHTML = "";
+  });
+
   $("ninos").onclick = async (e) => {
+    const sug = e.target.closest("[data-suggest]");
+    if (sug) {
+      const box = sug.closest("details.hb");
+      try { renderSuggestion(box, await papi(`/ninos/${sug.dataset.suggest}/hemoglobina/sugerencia`, { method: "POST", body: JSON.stringify(hbBody(box)) })); }
+      catch (err) { toast(err.message); }
+      return;
+    }
+    const conf = e.target.closest("[data-confirm]");
+    if (conf) {
+      const box = conf.closest("details.hb"), body = hbBody(box);
+      box.querySelectorAll("[data-c]").forEach((el) => { body[el.dataset.c] = el.value.trim(); });
+      try {
+        await papi(`/ninos/${box.dataset.kid}/hemoglobina`, { method: "POST", body: JSON.stringify(body) });
+        try { sessionStorage.setItem("kallpa_profesional", body.profesional); } catch (_) { }
+        toast("Dosaje registrado"); await refresh();
+      } catch (err) { toast(err.message); }
+      return;
+    }
     const b = e.target.closest("[data-save]"); if (!b) return;
     const box = b.closest(".item"), body = {};
     // Un campo vacío se envía como null: así el personal puede borrar un dato mal registrado.
     box.querySelectorAll("[data-f]").forEach((el) => {
       const v = el.value.trim();
-      body[el.dataset.f] = v === "" ? null : el.dataset.f === "hb_valor" ? +v : v;
+      body[el.dataset.f] = v === "" ? null : v;
     });
     try { await papi(`/ninos/${b.dataset.save}`, { method: "PATCH", body: JSON.stringify(body) }); toast("Guardado"); await refresh(); }
     catch (err) { toast(err.message); }

@@ -11,7 +11,7 @@ from flask import Blueprint, current_app, jsonify, request
 
 from ..application.use_cases import UNSET, NotFound, ValidationError
 from ..container import Container
-from .serializers import HB_ES, child_admin, child_public, meal_dto, route_dto
+from .serializers import HB_ES, child_admin, child_public, hb_classification_dto, hb_reading_dto, meal_dto, route_dto
 
 public = Blueprint("public", __name__, url_prefix="/api")
 panel = Blueprint("panel", __name__, url_prefix="/api/panel")
@@ -239,6 +239,33 @@ def update_kid(child_id):
                                         b.get("hb_fecha", UNSET), b.get("esquema_suplemento", UNSET),
                                         b.get("proximo_control", UNSET))
     return jsonify(child_admin(child))
+
+
+@panel.post("/ninos/<child_id>/hemoglobina/sugerencia")
+@errors
+def hb_suggestion(child_id):
+    """Vista previa: hemoglobina ajustada y clasificación sugerida según la NTS 213 (no guarda nada)."""
+    b = request.get_json(silent=True) or {}
+    r = c().classify_hb.execute(child_id, b.get("hb_valor"), b.get("hb_fecha"), b.get("altitud_msnm"))
+    return jsonify(hb_classification_dto(r))
+
+
+@panel.post("/ninos/<child_id>/hemoglobina")
+@errors
+def hb_record(child_id):
+    """El profesional confirma o corrige la sugerencia (motivo obligatorio si la cambia)."""
+    b = request.get_json(silent=True) or {}
+    reading, child = c().record_hb.execute(child_id, b.get("hb_valor"), b.get("estado_final"), b.get("profesional"),
+                                           b.get("motivo", ""), b.get("hb_fecha"), b.get("altitud_msnm"))
+    return jsonify(registro=hb_reading_dto(reading), nino=child_admin(child)), 201
+
+
+@panel.get("/ninos/<child_id>/hemoglobina")
+@errors
+def hb_history(child_id):
+    if not c().children.get(child_id):
+        raise NotFound("Niño no encontrado")
+    return jsonify([hb_reading_dto(h) for h in c().hb_readings.for_child(child_id)])
 
 
 @panel.get("/ninos/<child_id>/comidas")
