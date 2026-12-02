@@ -40,8 +40,10 @@ def create_app(cfg: Config | None = None, clock: Clock | None = None) -> Flask:
             DEFAULT_PANEL_TOKEN)
 
     from .api.routes import RateLimiter, panel, public
+    from .api.sesion import PanelSessions
 
     app.extensions["kallpa_limiter"] = RateLimiter()
+    app.extensions["kallpa_sesiones"] = PanelSessions(cfg.panel_token, cfg.panel_session_hours)
 
     app.register_blueprint(public)
     app.register_blueprint(panel)

@@ -38,6 +38,8 @@ class Config:
     review_threshold: float = 0.55
     panel_token: str = DEFAULT_PANEL_TOKEN
     rate_limit_per_hour: int = 60
+    panel_session_hours: float = 8.0      # ADR-010: duración máxima de la sesión del panel (un turno)
+    panel_idle_minutes: int = 30          # ADR-010: minutos sin actividad antes de cerrar la sesión en el navegador
     failed_lookups_per_hour: int = 20     # códigos/tokens equivocados por IP antes de bloquear
     trusted_proxies: int = 0              # nº de proxies delante de la app (Render = 1); 0 = conexión directa
     demo_code: str = "K-DEMO1"            # código del jurado: no se puede eliminar desde la app
@@ -64,6 +66,8 @@ class Config:
             ai_price_out=float(e("AI_PRICE_OUT")) if e("AI_PRICE_OUT") else None,
             review_threshold=float(e("REVIEW_THRESHOLD", "0.55")),
             panel_token=e("PANEL_TOKEN", DEFAULT_PANEL_TOKEN) or DEFAULT_PANEL_TOKEN,
+            panel_session_hours=float(e("PANEL_SESION_HORAS", "8")),
+            panel_idle_minutes=int(e("PANEL_INACTIVIDAD_MIN", "30")),
             rate_limit_per_hour=int(e("RATE_LIMIT_PER_HOUR", "60")),
             failed_lookups_per_hour=int(e("FAILED_LOOKUPS_PER_HOUR", "20")),
             trusted_proxies=int(e("TRUSTED_PROXIES", "0")),

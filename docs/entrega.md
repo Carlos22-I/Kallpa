@@ -24,7 +24,7 @@ La página muestra dos versiones de los criterios (30/30/20/20 y 25/25/20/15/15)
 | Criterio | Evidencia |
 |---|---|
 | Innovación y creatividad (30 / 25) | Problema crítico de Apurímac; foto del plato con alimentos andinos y quechua; une familia y establecimiento en un solo flujo |
-| Ejecución técnica (30 / 25) | Hexagonal, Bridge + Strategy, circuit breaker, RAG + BM25, priorización, recomendador, 2-opt, 192 pruebas, CI, Docker |
+| Ejecución técnica (30 / 25) | Hexagonal, Bridge + Strategy, circuit breaker, RAG + BM25, priorización, recomendador, 2-opt, 201 pruebas, CI, Docker |
 | Diseño y UX (20 / 15) | Resultado con puntaje, iconos y consejos concretos; registro en 3 pasos; panel accionable |
 | Presentación e impacto (20 / 20) | 55.8 % de anemia; impacto en la adherencia; listo para un piloto; video con un caso real |
 | IA y uso responsable (15) | "La IA percibe, el dominio calcula"; no diagnostica ni dosifica; privacidad; `docs/ia-responsable.md` |
