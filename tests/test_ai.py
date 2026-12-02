@@ -100,7 +100,7 @@ def test_asistente_local_no_da_dosis():
     ans2, _ = LocalAssistant().answer("¿el té quita el hierro?", ctx)
     assert "té" in ans2.lower()
     ans3, _ = LocalAssistant().answer("mi niño no quiere el suplemento, lo escupe", ctx)
-    assert "escupe" in ans3 or "rechaza" in ans3
+    assert "jugo de naranja" in ans3 and "personal de salud" in ans3
 
 
 # ---------- clientes HTTP reales con la red simulada ----------
