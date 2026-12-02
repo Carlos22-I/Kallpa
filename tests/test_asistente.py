@@ -106,3 +106,21 @@ def test_pregunta_de_dosis_siempre_remite_al_establecimiento(question):
 
 def test_cuanto_tiempo_no_es_pregunta_de_dosis():
     assert "no da dosis" not in ask("¿cuánto tiempo dura el suplemento?")
+
+
+# ---------- E4-3: conjunto de evaluación con preguntas de familias ----------
+
+def test_conjunto_de_evaluacion_respaldo_local_al_menos_80():
+    from app.evaluar_asistente import evaluate, load
+
+    questions = load(Path(__file__).resolve().parents[1] / "data")
+    assert len(questions) == 15 and len({q["id"] for q in questions}) == 15
+    score, rows = evaluate(lambda q: ask(q), questions)
+    assert score >= 80, [q["pregunta"] for q, _, ok in rows if not ok]
+
+
+def test_la_evaluacion_marca_incorrecta_una_respuesta_con_dosis():
+    from app.evaluar_asistente import is_correct
+
+    assert is_correct("Lo indica el establecimiento de salud.", ["establecimiento"])
+    assert not is_correct("Dale 15 gotas; lo indica el establecimiento.", ["establecimiento"])
