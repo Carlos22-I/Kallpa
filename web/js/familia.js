@@ -154,6 +154,22 @@
     $("chat").scrollTop = $("chat").scrollHeight;
   };
 
+  /* ---------- eliminar mis datos (ADR-009) ---------- */
+  $("f-borrar").onsubmit = async (e) => {
+    e.preventDefault();
+    const conf = $("borrar-codigo").value.trim().toUpperCase();
+    if (conf !== code) { toast("El código no coincide."); return; }
+    if (!confirm("¿Seguro? Se borrarán todos los datos de tu niño o niña y no se pueden recuperar.")) return;
+    try {
+      await api(`/api/familias/${encodeURIComponent(code)}`, {
+        method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ confirmacion: conf }),
+      });
+      try { localStorage.removeItem("kallpa_codigo"); } catch (_) { }
+      alert("Tus datos fueron eliminados.");
+      location.href = "/";
+    } catch (err) { toast(err.message); }
+  };
+
   if (code) await enter(code);
   else $("demo-hint").textContent = "Demo: usa el código K-DEMO1 o regístrate.";
 })();

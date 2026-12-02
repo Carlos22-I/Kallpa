@@ -19,7 +19,7 @@
    | Bitácora de auditoría (próximo paso, después de las cuentas) | Lo que indique la DIRESA | — |
 
 2. **Caso de uso `PurgeExpiredData`**, con el reloj inyectado como el resto del dominio. Se ejecuta al iniciar la app y, en producción, con una tarea programada.
-3. **"Eliminar mis datos"** en la app familiar: con el código familiar y una confirmación se borran el niño, sus comidas, el suplemento y las fotos, en una sola transacción.
+3. **"Eliminar mis datos"** en la app familiar: con el código familiar y una confirmación se borran el niño, sus comidas, el suplemento y las fotos, en una sola transacción. **Implementado (2026-12-01):** `DELETE /api/familias/{codigo}` con `{"confirmacion": "<código>"}`. También borra los dosajes de hemoglobina (ADR-008). El código de demostración (`DEMO_CODE`) está protegido para que el jurado no lo pierda. Los agregados anónimos antes de borrar quedan para después del 7/12.
 4. **"Descargar mis datos"** en JSON (prioridad *debería*).
 
 ## Consecuencias

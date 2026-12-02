@@ -6,7 +6,6 @@ Todo pasa por los MISMOS casos de uso que usaría una familia real.
 from __future__ import annotations
 
 import argparse
-import os
 import random
 from datetime import datetime, time, timedelta
 from pathlib import Path
@@ -121,7 +120,7 @@ def run(reset: bool = False, n: int = 34, seed: int = 11) -> None:
                         c.log_supplement.execute(child.family_code, given, note, day.isoformat())
     # Código fijo para el jurado (no cambia entre despliegues)
     first = c.children.list()[0]
-    demo_code = os.environ.get("DEMO_CODE", "K-DEMO1")
+    demo_code = cfg.demo_code
     c.children.db.execute("UPDATE children SET family_code=? WHERE id=?", (demo_code, first.id))
     d = c.dashboard.execute()
     demo = c.children.get(first.id)

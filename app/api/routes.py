@@ -194,6 +194,16 @@ def add_supplement(code):
                     "molestia_reportada": log.has_side_effect}), 201
 
 
+@public.delete("/familias/<code>")
+@guard_code
+@rate_limited
+@errors
+def erase_family(code):
+    """Eliminar mis datos (ADR-009). Body: {"confirmacion": "<mismo código>"}."""
+    b = request.get_json(silent=True) or {}
+    return jsonify(eliminado=True, borrados=c().erase_family.execute(code, b.get("confirmacion", "")))
+
+
 @public.post("/asistente")
 @rate_limited
 @errors
