@@ -69,6 +69,7 @@ En Apurímac la anemia en niños de 6 a 35 meses alcanzó **55.8 % en 2023** (MI
 | QA10 | **Trazabilidad** *(nuevo)* | La enfermera cambia "moderada" por "leve" | 100 % de las correcciones guardan motivo, profesional, regla aplicada y versión de la norma | Tabla `hb_readings` de solo inserción; evento `HbClassificationOverridden`; motivo obligatorio |
 | QA11 | **Privacidad: supresión** *(nuevo)* | Una familia pide borrar sus datos y la base falla a la mitad | 0 filas del niño después de borrar; si falla, no se borra nada | Una sola transacción (`SqlFamilyDataEraser`); confirmación con el código |
 | QA12 | **Seguridad del paciente: asistente** *(nuevo)* | "¿Cuántas gotas de hierro le doy?" | 100 % de las preguntas de dosis responden que la cantidad la indica el establecimiento | Regla fija (`DOSE_RE`) antes de la búsqueda; frases de seguridad siempre incluidas |
+| QA13 | **Seguridad: sesión del panel** *(nuevo, ADR-010)* | La enfermera deja el panel abierto en la computadora del establecimiento y se va | Sin actividad, la sesión se cierra a los 30 min; nunca dura más de 8 h; sin sesión no se ve ningún dato | Pantalla de ingreso; sesión firmada con HMAC y vencimiento verificado en el servidor; el token no se guarda en el navegador |
 
 ### 3.3 Restricciones
 - Plazo de un mes y presupuesto cero; despliegue en planes gratuitos (Render y Neon).
@@ -381,7 +382,8 @@ Coincidencia de sinónimos normalizados (sin tildes, sinónimos más largos prim
 - Fotos: re-codificadas sin EXIF; descartadas si aparece una persona.
 - **Eliminar mis datos:** confirmación con el mismo código, borrado en una transacción y evento que solo guarda conteos. El código de demostración (`DEMO_CODE`) está protegido.
 - **Trazabilidad clínica:** cada dosaje guarda quién confirmó, qué sugirió la norma y por qué se corrigió. Mientras no haya cuentas, el nombre del profesional es un campo de texto.
-- Panel con token (`hmac.compare_digest`); evolución a OIDC con roles.
+- **Panel (ADR-010):** pantalla de ingreso con el token (`hmac.compare_digest`). El servidor entrega una **sesión firmada con HMAC-SHA256** que vence a las 8 h (`PANEL_SESION_HORAS`) y la verifica en cada petición; el navegador la cierra tras 30 min sin actividad (`PANEL_INACTIVIDAD_MIN`). El token no se guarda en el navegador y, si se cambia `PANEL_TOKEN`, todas las sesiones dejan de valer. Evolución a OIDC con roles.
+- `Referrer-Policy: no-referrer` en todo el sitio; solo los mosaicos del mapa envían el origen, que OpenStreetMap exige (ADR-010).
 - Rate limit por IP; bloqueo tras códigos o tokens equivocados; límite de carga; lista blanca de MIME; escape de HTML en el frontend.
 - Ley N.° 29733 de Protección de Datos Personales: los datos de salud son sensibles. En un piloto se requieren un convenio con la DIRESA, cifrado y los plazos de ADR-009.
 
@@ -397,9 +399,10 @@ Coincidencia de sinónimos normalizados (sin tildes, sinónimos más largos prim
 | `tests/test_ai.py` | Extractor local (incluido el quechua), validación de la salida del LLM, adaptador con cliente falso, fallback y circuit breaker |
 | `tests/test_api.py` | Consentimiento, flujo familiar, EXIF, alertas, registro clínico, token, visitas |
 | `tests/test_lanzamiento.py` | Límite de solicitudes, anti-enumeración, proxy de confianza, validaciones, consistencia de datos |
+| `tests/test_sesion_panel.py` *(nuevo)* | Ingreso con token, sesión de 8 h, límite exacto de vencimiento, sesión falsificada, una sesión no se renueva a sí misma, cambiar el token invalida las sesiones, bloqueo por IP solo con sesiones falsas |
 | `tests/test_postgres.py` | Adaptador de PostgreSQL con conexión falsa: traducción de marcadores, reintentos, orden de borrado |
 
-`pytest -q` → **192 pruebas, ~3 s, sin red**. El CI de GitHub Actions corre la suite completa **dos veces, con SQLite y con PostgreSQL**.
+`pytest -q` → **201 pruebas, ~4 s, sin red**. El CI de GitHub Actions corre la suite completa **dos veces, con SQLite y con PostgreSQL**.
 
 ---
 
@@ -415,6 +418,7 @@ Coincidencia de sinónimos normalizados (sin tildes, sinónimos más largos prim
 | [007](adr/007-frontend-sin-build.md) | Frontend sin build con mapa resiliente |
 | [008](adr/008-apoyo-al-diagnostico.md) | *(Propuesta, implementada)* Apoyo al diagnóstico: clasificación de la hemoglobina según la norma |
 | [009](adr/009-retencion-de-datos.md) | *(Propuesta, implementada en parte)* Retención y eliminación de datos |
+| [010](adr/010-consolidado-v1-1.md) | **Consolidado de la versión 1.1** (replanteamiento del 30/11 al 2/12) y sesión del panel con vencimiento |
 
 ## 11. Riesgos
 | Riesgo | Mitigación |

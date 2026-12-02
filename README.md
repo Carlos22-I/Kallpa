@@ -62,7 +62,7 @@ app/
 └── container.py     # Raíz de composición
 web/                 # App familiar y panel (HTML/JS sin build)
 data/                # Catálogo de alimentos, recetas, base de conocimiento, sectores
-tests/               # 192 pruebas
+tests/               # 201 pruebas
 docs/                # Visión, hoja de ruta, arquitectura (C4), 9 ADRs, IA responsable, Devpost, guion de video
 ```
 
@@ -98,6 +98,7 @@ Sin API key funciona la descripción por texto (modelo local). Con API key se ac
 | `PANEL_TOKEN` | cámbialo en producción (la app avisa en el log si sigue siendo el de demo) |
 | `TRUSTED_PROXIES` | `1` detrás de Render o Nginx; `0` en local |
 | `FAILED_LOOKUPS_PER_HOUR` | `20`: códigos o tokens equivocados por IP antes de bloquear |
+| `PANEL_SESION_HORAS` / `PANEL_INACTIVIDAD_MIN` | `8` / `30`: duración máxima de la sesión del panel y minutos sin actividad antes de cerrarla ([ADR-010](docs/adr/010-consolidado-v1-1.md)) |
 
 ## API
 
@@ -109,7 +110,8 @@ Sin API key funciona la descripción por texto (modelo local). Con API key se ac
 | `POST` | `/api/familias/{codigo}/suplemento` | `{ "dado": true, "nota": "..." }` |
 | `DELETE` | `/api/familias/{codigo}` | `{ "confirmacion": "<código>" }` → elimina los datos de la familia ([ADR-009](docs/adr/009-retencion-de-datos.md)) |
 | `POST` | `/api/asistente` | `{ "pregunta": "...", "codigo": "..." }` |
-| `GET` | `/api/panel/ninos` | Priorización con razones *(header `X-Panel-Token`)* |
+| `POST` | `/api/panel/sesion` | Header `X-Panel-Token` → sesión firmada que vence a las 8 h. El panel la envía como `X-Panel-Session` ([ADR-010](docs/adr/010-consolidado-v1-1.md)) |
+| `GET` | `/api/panel/ninos` | Priorización con razones *(header `X-Panel-Session`, o `X-Panel-Token` para scripts)* |
 | `PATCH` | `/api/panel/ninos/{id}` | Esquema de suplemento y próximo control |
 | `POST` | `/api/panel/ninos/{id}/hemoglobina/sugerencia` | `{ "hb_valor": 11.9, "hb_fecha"?, "altitud_msnm"? }` → Hb ajustada y clasificación sugerida (NTS 213, [ADR-008](docs/adr/008-apoyo-al-diagnostico.md)); no guarda |
 | `POST` | `/api/panel/ninos/{id}/hemoglobina` | Lo anterior + `estado_final`, `profesional` y `motivo` (obligatorio si cambia la sugerencia) |
