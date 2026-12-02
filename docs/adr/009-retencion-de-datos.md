@@ -1,6 +1,6 @@
 # ADR-009: Retención y eliminación de datos
 
-- **Estado:** Propuesta (punto 3 implementado el 2026-12-01) · **Fecha:** 2026-11-30 · **Relacionada con:** [ADR-003](003-sqlite-a-postgresql.md), [ADR-006](006-privacidad-y-no-diagnostico.md)
+- **Estado:** Propuesta (puntos 2, solo fotos, y 3 implementados el 2026-12-01) · **Fecha:** 2026-11-30 · **Relacionada con:** [ADR-003](003-sqlite-a-postgresql.md), [ADR-006](006-privacidad-y-no-diagnostico.md)
 
 ## Contexto
 - Con PostgreSQL en Neon ([ADR-003](003-sqlite-a-postgresql.md)) los datos ya **persisten**. Pero no hay una política que diga **cuánto tiempo** se guardan ni **cuándo se borran**.
@@ -26,7 +26,7 @@
 | Punto | Estado |
 |---|---|
 | 1. Plazos de conservación | **Sin decidir:** depende de la decisión D4 de [`vision.md`](../vision.md) y, en un piloto, del convenio con la DIRESA |
-| 2. `PurgeExpiredData` | No implementado (prioridad *podría*, issue #20) |
+| 2. `PurgeExpiredData` | **Implementado para las fotos** (`PurgeExpiredPhotos`, E5-1): `RETENTION_PHOTO_DAYS` (90 por defecto; 0 lo desactiva). Se ejecuta al iniciar la app; la comida y su análisis quedan. Comidas, suplemento y niños: pendientes del punto 1 |
 | 3. Eliminar mis datos | **Implementado** (PR #26): `DELETE /api/familias/{codigo}`, una transacción, código de demo protegido |
 | 4. Descargar mis datos | No implementado; queda para después del 7/12 |
 
