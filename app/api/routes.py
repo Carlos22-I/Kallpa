@@ -275,7 +275,16 @@ def hb_record(child_id):
 def hb_history(child_id):
     if not c().children.get(child_id):
         raise NotFound("Niño no encontrado")
-    return jsonify([hb_reading_dto(h) for h in c().hb_readings.for_child(child_id)])
+    classifier = c().classify_hb.classifier
+
+    def threshold(age_months):   # "sin anemia desde" según la edad de ese dosaje (Tabla 13), para el gráfico
+        try:
+            return classifier.age_group(age_months).anemia_below
+        except ValueError:
+            return None
+
+    return jsonify([{**hb_reading_dto(h), "umbral_sin_anemia": threshold(h.age_months)}
+                    for h in c().hb_readings.for_child(child_id)])
 
 
 @panel.get("/ninos/<child_id>/comidas")
