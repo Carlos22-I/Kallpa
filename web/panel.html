@@ -11,9 +11,21 @@
 <body>
 <header class="top">
   <div class="brand"><div class="logo">K</div><div><h1>Kallpa · Panel de salud</h1><small>Seguimiento de niñas y niños menores de 5 años · Abancay</small></div></div>
-  <nav><a href="/">App familiar</a><a href="#" id="logout">Cambiar token</a></nav>
+  <nav><a href="/">App familiar</a><span class="sesion" id="sesion-info" hidden></span><a href="#" id="logout" hidden>Cerrar sesión</a></nav>
 </header>
-<main>
+<section class="card login" id="login" hidden>
+  <h2>🔒 Ingreso del personal de salud</h2>
+  <p class="muted">El panel muestra datos de salud de menores. Ingrese el token del establecimiento.
+    La sesión dura hasta <b id="l-horas">8 horas</b> y se cierra tras <b id="l-min">30 minutos</b> sin actividad.</p>
+  <div class="result warn aviso" id="login-aviso" role="status" hidden></div>
+  <form id="login-form" autocomplete="off">
+    <label for="login-token">Token del panel</label>
+    <input type="password" id="login-token" required autocomplete="current-password">
+    <div class="row" style="margin-top:10px"><button class="btn" type="submit">Ingresar</button>
+      <span class="muted" id="login-err" role="alert" style="color:var(--rojo)"></span></div>
+  </form>
+</section>
+<main id="app" hidden>
   <div class="grid kpis" id="kpis"></div>
 
   <div class="grid two" style="margin-top:16px">

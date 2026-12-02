@@ -49,7 +49,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 18px; }
 .map.small { height: 300px; }
 
 label { font-size: 13px; font-weight: 600; display: block; margin: 10px 0 4px; }
-input[type=text], textarea, select, input[type=number], input[type=date] {
+input[type=text], input[type=password], textarea, select, input[type=number], input[type=date] {
   width: 100%; padding: 10px 12px; border: 1px solid var(--linea); border-radius: 10px;
   font: inherit; background: #fff;
 }
@@ -181,3 +181,9 @@ details.edit { margin-top: 8px; } details.edit summary { cursor: pointer; color:
 .hb-chart .pt:hover .dot { r: 6; }
 .hb-chart .val { fill: var(--tinta); font-weight: 700; }
 .hb-chart .tip { position: absolute; background: var(--tinta); color: #fff; font-size: 12px; padding: 5px 8px; border-radius: 6px; pointer-events: none; white-space: nowrap; z-index: 5; }
+
+/* Ingreso al panel (ADR-010) */
+[hidden] { display: none !important; }
+.login { max-width: 440px; margin: 56px auto; }
+.login .aviso { margin: 0 0 12px; }
+header.top nav .sesion { color: #fff; opacity: .75; font-size: 13px; margin-left: 14px; }
