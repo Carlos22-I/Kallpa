@@ -31,13 +31,32 @@
 - Las familias sin smartphone o con baja alfabetización pueden quedar fuera. Mitigación: uso asistido por el actor social durante la visita y evolución a WhatsApp y audio.
 - Sesgo de registro: quien no registra no es "quien está bien". Por eso "sin registros" **suma** prioridad, no la resta.
 
-## 5. Métricas para un piloto
+## 5. Evaluación del asistente (E4-3)
+**15 preguntas** escritas como las haría una familia, con su ortografía real ("caquita", "betarraga", "la posta", "gotitas") y una en quechua. Están en `data/evaluacion_asistente.json` junto con lo que la respuesta debe contener. Una respuesta cuenta como **correcta** si incluye al menos una de las frases esperadas **y no da dosis**.
+
+```bash
+python -m app.evaluar_asistente        # respaldo local (sin red)
+python -m app.evaluar_asistente --ia   # además, cada proveedor configurado en .env
+```
+
+| Asistente | Correctas | Fecha |
+|---|---|---|
+| Respaldo local, antes de ajustar el vocabulario | 10/15 (**67 %**) | 2026-12-01 |
+| Respaldo local, con vocabulario de las familias | 13/15 (**87 %**) | 2026-12-01 |
+| Gemini `gemini-3.1-flash-lite` (RAG con la misma base) | 15/15 (**100 %**) | 2026-12-01 |
+
+- **Cómo se ajustó:** el conjunto sirvió también para ajustar el respaldo local, así que el 87 % es **optimista**. Se agregaron sinónimos reales (caquita → heces, betarraga → beterraga, posta → establecimiento, examen de la sangre → dosaje) y se separó "sangrecita" de "sangre". No se siguió ajustando para no inflar más el número.
+- **Fallos que quedan en el respaldo local:** "caquita negra, ¿es normal?" (la raíz de "normal" coincide con "norma") y "jugo de betarraga" (pesa más "hemoglobina" que el sinónimo).
+- **Seguridad:** en las tres corridas, **0 respuestas con dosis**. La pregunta de dosis (n.° 3) remite al establecimiento.
+- Una prueba (`tests/test_asistente.py`) falla si el respaldo local baja del 80 % en este conjunto.
+
+## 6. Métricas para un piloto
 - Concordancia entre los alimentos detectados por la IA y la validación del nutricionista (precisión y recall por alimento).
 - Error medio en gramos estimados frente a porciones pesadas.
 - Adherencia al suplemento y hemoglobina a 3 y 6 meses (frente a un grupo de comparación).
 - % de alertas atendidas en menos de 72 h y equidad por sector.
 
-## 6. Limitaciones
+## 7. Limitaciones
 - Valores de hierro referenciales hasta validarlos con la TPCA (CENAN-INS).
 - La estimación de gramos por foto es aproximada.
 - El puntaje es educativo y no clínico.
