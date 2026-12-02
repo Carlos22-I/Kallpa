@@ -4,8 +4,9 @@ Regla de dependencia (arquitectura hexagonal): este módulo solo usa la
 biblioteca estándar. No conoce Flask, SQLite ni proveedores de IA.
 
 IMPORTANTE (IA responsable): Kallpa NO diagnostica anemia ni indica dosis.
-El estado de hemoglobina y el esquema de suplemento los registra el
-personal de salud tal como los determinó el establecimiento.
+La clasificación de la hemoglobina se SUGIERE con la NTS 213 (ADR-008) y el
+personal de salud la confirma o la corrige. El esquema de suplemento lo
+registra el personal tal como lo indicó el establecimiento. La IA no participa.
 """
 from __future__ import annotations
 
@@ -40,7 +41,7 @@ def new_family_code() -> str:
 
 
 class HbStatus(str, Enum):
-    """Estado registrado por el establecimiento de salud (no calculado por la app)."""
+    """Estado de hemoglobina decidido por el personal de salud (la app solo sugiere, ver HbReading)."""
     SIN_DATO = "sin_dato"
     SIN_ANEMIA = "sin_anemia"
     LEVE = "leve"
@@ -176,6 +177,33 @@ class Meal:
     def counts(self) -> bool:
         """Una comida descartada por privacidad no suma: la familia debe volver a fotografiar solo el plato."""
         return self.status != MealStatus.DESCARTADA_PRIVACIDAD
+
+
+@dataclass
+class HbReading:
+    """Registro de un dosaje de hemoglobina con la sugerencia de la norma y la decisión del profesional (ADR-008)."""
+    child_id: str
+    measured_on: date
+    observed: float              # g/dL tal como lo midió el establecimiento
+    altitude_m: int              # altura de residencia de los últimos 4 meses
+    adjustment: float            # g/dL restados según la Tabla 1
+    adjusted: float              # hemoglobina ajustada, la que se compara con la Tabla 13
+    age_months: int              # edad a la fecha del dosaje
+    suggested: HbStatus | None   # None: con anemia, sin nivel en la norma (menores de 6 meses)
+    final: HbStatus              # lo que decidió el profesional
+    professional: str
+    reason: str = ""             # obligatorio si el profesional cambia la sugerencia
+    rule: str = ""
+    norm_version: str = ""
+    id: str = field(default_factory=lambda: new_id("hb"))
+    created_at: datetime = field(default_factory=utcnow)
+
+    @property
+    def overridden(self) -> bool:
+        """El profesional se apartó de la norma: eligió otro nivel o descartó una anemia que la norma marca."""
+        if self.suggested is None:
+            return self.final == HbStatus.SIN_ANEMIA
+        return self.final != self.suggested
 
 
 @dataclass

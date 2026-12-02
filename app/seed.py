@@ -14,6 +14,17 @@ from pathlib import Path
 from .config import Config
 from .container import build_container
 from .domain.models import LOCAL_TZ, SupplementLog
+from .domain.services.hemoglobin import round1
+
+def hb_for(c, status: str, sector: str, months: int) -> float:
+    """Valor observado de Hb que, ajustado por la altura del sector, cae en el nivel pedido según la norma."""
+    g = c.classify_hb.classifier.age_group(months)
+    low, mid, top = g.severe_below, g.moderate_below, g.anemia_below
+    lo, hi = {"severa": (low - 0.8, low - 0.1), "moderada": (low, mid - 0.1),
+              "leve": (mid, top - 0.1), "sin_anemia": (top, top + 2.0)}[status]
+    adjusted = round1(random.uniform(lo, hi))
+    return round1(adjusted + c.classify_hb.classifier.altitude_band(c.territory.sector_altitude(sector)).subtract)
+
 
 ALIASES = ["Mia", "Thiago", "Luana", "Mateo", "Killa", "Liam", "Sumaq", "Dylan", "Ayelén", "Inti", "Kiara", "Gael",
            "Wayra", "Ian", "Nayeli", "Fabián", "Illari", "Joaquín", "Yuliana", "Ángel", "Amaru", "Valeria", "Kusi",
@@ -67,10 +78,18 @@ def run(reset: bool = False, n: int = 34, seed: int = 11) -> None:
                                        base.lat + random.uniform(-0.0025, 0.0025), base.lng + random.uniform(-0.0025, 0.0025))
             status = random.choices(["leve", "moderada", "severa", "sin_anemia", "sin_dato"], [38, 18, 2, 30, 12])[0]
             control = today + timedelta(days=random.randint(-20, 40))
-            c.update_clinical.execute(child.id, status, {"leve": 9.8, "moderada": 8.6, "severa": 6.8}.get(status),
-                                      (today - timedelta(days=random.randint(10, 60))).isoformat() if status != "sin_dato" else None,
-                                      SCHEME if status in ("leve", "moderada", "severa") or random.random() < 0.4 else "",
-                                      control.isoformat())
+            if status != "sin_dato":
+                # El dosaje pasa por el apoyo al diagnóstico (ADR-008): el valor coincide con la norma y la
+                # "profesional" de la demo confirma la sugerencia.
+                measured = today - timedelta(days=random.randint(10, 60))
+                if child.age_months(measured) < 6:
+                    measured = today
+                months_then = child.age_months(measured)
+                c.record_hb.execute(child.id, hb_for(c, status, sector, months_then), status,
+                                    "Lic. de enfermería (demo)", hb_date=measured.isoformat())
+            c.update_clinical.execute(child.id,
+                                      supplement_scheme=SCHEME if status in ("leve", "moderada", "severa") or random.random() < 0.4 else "",
+                                      next_control=control.isoformat())
             profile = random.choices(list(PROFILES), [40, 30, 18, 12])[0]
             probs, pattern = PROFILES[profile]
 

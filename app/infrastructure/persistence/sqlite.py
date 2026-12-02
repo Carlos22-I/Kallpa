@@ -14,8 +14,8 @@ from contextlib import contextmanager
 from datetime import date, datetime
 from pathlib import Path
 
-from ...application.ports import ChildRepository, MealRepository, SupplementRepository
-from ...domain.models import Child, GeoPoint, HbStatus, Meal, MealItem, MealStatus, SupplementLog
+from ...application.ports import ChildRepository, HbReadingRepository, MealRepository, SupplementRepository
+from ...domain.models import Child, GeoPoint, HbReading, HbStatus, Meal, MealItem, MealStatus, SupplementLog
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS children (
@@ -33,13 +33,20 @@ CREATE TABLE IF NOT EXISTS supplements (
   id TEXT PRIMARY KEY, child_id TEXT NOT NULL REFERENCES children(id), day TEXT NOT NULL, given INTEGER NOT NULL,
   note TEXT, created_at TEXT, UNIQUE(child_id, day)
 );
+CREATE TABLE IF NOT EXISTS hb_readings (
+  id TEXT PRIMARY KEY, child_id TEXT NOT NULL REFERENCES children(id), measured_on TEXT NOT NULL,
+  observed REAL NOT NULL, altitude_m INTEGER NOT NULL, adjustment REAL NOT NULL, adjusted REAL NOT NULL,
+  age_months INTEGER NOT NULL, suggested TEXT, final_status TEXT NOT NULL, professional TEXT NOT NULL,
+  reason TEXT, rule TEXT, norm_version TEXT, created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_hb_child ON hb_readings(child_id, measured_on);
 CREATE TABLE IF NOT EXISTS photos (
   name TEXT PRIMARY KEY, mime TEXT NOT NULL, data {blob} NOT NULL, created_at TEXT NOT NULL
 );
 """
 
 # Orden de borrado que respeta las claves foráneas (usado por la semilla con --reset)
-TABLES_DELETE_ORDER = ("supplements", "meals", "photos", "children")
+TABLES_DELETE_ORDER = ("hb_readings", "supplements", "meals", "photos", "children")
 
 
 def schema_statements(blob_type: str) -> list[str]:
@@ -192,4 +199,28 @@ class SqliteSupplementRepository(SupplementRepository):
                              (child_id, (since or date(2000, 1, 1)).isoformat()))
         return [SupplementLog(child_id=r["child_id"], day=date.fromisoformat(r["day"]), given=bool(r["given"]),
                               note=r["note"] or "", id=r["id"], created_at=datetime.fromisoformat(r["created_at"]))
+                for r in rows]
+
+
+class SqliteHbReadingRepository(HbReadingRepository):
+    def __init__(self, db: Database):
+        self.db = db
+
+    def add(self, h: HbReading) -> None:
+        self.db.execute("INSERT INTO hb_readings VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                        (h.id, h.child_id, h.measured_on.isoformat(), h.observed, h.altitude_m, h.adjustment,
+                         h.adjusted, h.age_months, h.suggested.value if h.suggested else None, h.final.value,
+                         h.professional, h.reason, h.rule, h.norm_version, h.created_at.isoformat()))
+
+    def for_child(self, child_id):
+        """Del más reciente al más antiguo."""
+        rows = self.db.query("SELECT * FROM hb_readings WHERE child_id=? ORDER BY measured_on DESC, created_at DESC",
+                             (child_id,))
+        return [HbReading(child_id=r["child_id"], measured_on=date.fromisoformat(r["measured_on"]),
+                          observed=r["observed"], altitude_m=r["altitude_m"], adjustment=r["adjustment"],
+                          adjusted=r["adjusted"], age_months=r["age_months"],
+                          suggested=HbStatus(r["suggested"]) if r["suggested"] else None,
+                          final=HbStatus(r["final_status"]), professional=r["professional"], reason=r["reason"] or "",
+                          rule=r["rule"] or "", norm_version=r["norm_version"] or "", id=r["id"],
+                          created_at=datetime.fromisoformat(r["created_at"]))
                 for r in rows]

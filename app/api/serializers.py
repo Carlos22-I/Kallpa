@@ -1,7 +1,8 @@
 """DTOs de salida: contrato estable de la API, independiente del dominio."""
 from __future__ import annotations
 
-from ..domain.models import Child, Meal, VisitRoute
+from ..domain.models import Child, HbReading, Meal, VisitRoute
+from ..domain.services.hemoglobin import HbClassification
 
 HB_ES = {"sin_dato": "Sin dosaje", "sin_anemia": "Sin anemia", "leve": "Anemia leve",
          "moderada": "Anemia moderada", "severa": "Anemia severa"}
@@ -19,6 +20,30 @@ def child_public(c: Child) -> dict:
 def child_admin(c: Child) -> dict:
     return {**child_public(c), "id": c.id, "cuidador": c.caregiver_alias, "sexo": c.sex,
             "lat": c.home.lat if c.home else None, "lng": c.home.lng if c.home else None}
+
+
+ANEMIA_SIN_NIVEL = "Con anemia (la norma no da niveles a esta edad: elija el nivel)"
+
+
+def _suggestion_text(suggested) -> str:
+    return HB_ES[suggested.value] if suggested else ANEMIA_SIN_NIVEL
+
+
+def hb_classification_dto(r: HbClassification) -> dict:
+    return {"hb_observada": r.observed, "altitud_msnm": r.altitude_m, "ajuste_altitud": r.adjustment,
+            "hb_ajustada": r.adjusted, "edad_meses": r.age_months, "grupo_edad": r.age_group,
+            "sugerencia": r.suggested.value if r.suggested else None, "sugerencia_texto": _suggestion_text(r.suggested),
+            "con_anemia": r.anemia, "requiere_nivel": r.needs_level, "regla": r.rule, "norma": r.norm_version,
+            "aviso": "Clasificación sugerida según la NTS 213. La confirma o corrige el profesional de salud."}
+
+
+def hb_reading_dto(h: HbReading) -> dict:
+    return {"id": h.id, "fecha": h.measured_on.isoformat(), "hb_observada": h.observed, "altitud_msnm": h.altitude_m,
+            "ajuste_altitud": h.adjustment, "hb_ajustada": h.adjusted, "edad_meses": h.age_months,
+            "sugerencia": h.suggested.value if h.suggested else None, "sugerencia_texto": _suggestion_text(h.suggested),
+            "estado_final": h.final.value, "estado_final_texto": HB_ES[h.final.value], "corregida": h.overridden,
+            "motivo": h.reason, "profesional": h.professional, "regla": h.rule, "norma": h.norm_version,
+            "registrado": h.created_at.isoformat()}
 
 
 def meal_dto(m: Meal) -> dict:
