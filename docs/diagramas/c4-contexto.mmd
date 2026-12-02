@@ -1,10 +1,12 @@
 flowchart LR
     F(["👩‍👧 Familia<br/>celular · español o quechua"])
     S(["👩‍⚕️ Personal de salud<br/>enfermera CRED, nutricionista, actor social"])
-    K["🩸 Kallpa<br/>alimentación con hierro, suplemento,<br/>priorización y visitas"]
-    IA["🤖 Proveedor de IA<br/>Claude / OpenAI-compatible"]
+    K["🩸 Kallpa<br/>alimentación con hierro, suplemento,<br/>apoyo al diagnóstico, priorización y visitas"]
+    IA["🤖 Proveedor de IA<br/>Claude / OpenAI-compatible (Gemini)"]
     OSM["🗺️ OpenStreetMap"]
-    F -- "foto del plato, suplemento, preguntas" --> K
-    S -- "resultado de Hb, prioriza, planifica visitas" --> K
+    N["📘 NTS 213-MINSA y RM 429-2024<br/>(tablas transcritas y versionadas)"]
+    F -- "foto del plato, suplemento, preguntas,<br/>eliminar mis datos" --> K
+    S -- "dosaje de Hb, confirma la clasificación,<br/>prioriza, planifica visitas" --> K
     K -- "reconocer alimentos (HTTPS/JSON)" --> IA
+    N -. "reglas de ajuste y umbrales" .-> K
     S -. mapa .-> OSM

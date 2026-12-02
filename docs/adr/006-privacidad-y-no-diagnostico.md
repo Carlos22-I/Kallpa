@@ -7,7 +7,7 @@ Se manejan datos de salud de menores (datos sensibles según la Ley N.° 29733).
 
 ## Decisión
 - Código familiar aleatorio, alias en lugar del nombre, sin DNI; consentimiento obligatorio.
-- El estado de hemoglobina y el esquema de suplemento **solo los registra el personal de salud** (`UpdateChildClinical`); la app no los calcula.
+- El estado de hemoglobina y el esquema de suplemento **solo los registra el personal de salud** (`UpdateChildClinical`); la app no los calcula. *Actualización (ADR-008, implementado): el sistema **sugiere** la clasificación con las tablas de la NTS 213 y el profesional la confirma o corrige (`RecordHemoglobin`). La IA sigue sin participar.*
 - El asistente tiene prohibido dar dosis y diagnósticos; deriva ante signos de alarma (también en el respaldo local, porque la base de conocimiento lo dice explícitamente).
 - Las fotos con `persona_visible` no se guardan; el resto se re-codifica sin EXIF.
 - La vista familiar no expone coordenadas.

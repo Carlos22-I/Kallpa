@@ -1,0 +1,29 @@
+sequenceDiagram
+    autonumber
+    actor E as Enfermera
+    participant W as Panel
+    participant A as API
+    participant C as ClassifyHemoglobin
+    participant T as Territory
+    participant H as HbClassifier (dominio)
+    participant R as RecordHemoglobin
+    participant P as Repositorios
+    E->>W: Hb observada, fecha y (opcional) altura de residencia
+    W->>A: POST /panel/ninos/{id}/hemoglobina/sugerencia
+    A->>C: execute(niño, valor, fecha, altura)
+    C->>T: altura del sector (si no se indicó)
+    C->>H: classify(valor, altura, edad a la fecha del dosaje)
+    H-->>C: Hb ajustada, sugerencia, regla (Tabla 1 + Tabla 13)
+    A-->>W: "Clasificación sugerida según la NTS 213" (no guarda)
+    E->>W: Confirma o corrige (motivo si cambia) + su nombre
+    W->>A: POST /panel/ninos/{id}/hemoglobina
+    A->>R: execute(…, estado_final, profesional, motivo)
+    R->>C: vuelve a clasificar (no confía en el navegador)
+    alt corrige sin motivo
+        R-->>A: 400 "indique el motivo"
+    else válido
+        R->>P: inserta HbReading (observado, ajustado, sugerencia, decisión, regla, versión)
+        R->>P: actualiza el niño solo si es el dosaje más reciente
+        R->>R: eventos ChildStatusUpdated / HbClassificationOverridden
+        A-->>W: 201 registro + niño
+    end

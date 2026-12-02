@@ -1,5 +1,7 @@
 flowchart LR
-    U["📱 Celular / PC"] -- HTTPS --> G["gunicorn 2×4"] --> APP["Flask (wsgi.py)"]
-    APP --> D[("instance/kallpa.db")]
-    APP --> UP[("uploads/")]
-    APP -- HTTPS --> AI["api.anthropic.com<br/>o proveedor compatible"]
+    U["📱 Celular / PC"] -- HTTPS --> RD["Render (plan gratuito, Virginia)<br/>gunicorn 1 worker × 8 hilos"]
+    RD --> APP["Flask (wsgi.py)<br/>al iniciar: python -m app.seed"]
+    APP -- "DATABASE_URL (TLS)" --> NEON[("Neon PostgreSQL<br/>AWS us-east-1<br/>datos + fotos (BYTEA)")]
+    APP -- HTTPS --> AI["Gemini (OpenAI-compatible)<br/>o api.anthropic.com"]
+    GH["GitHub (main)"] -. "despliegue al unir PR" .-> RD
+    CI["GitHub Actions<br/>pytest con SQLite y con PostgreSQL"] -. "protege main" .-> GH
