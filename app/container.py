@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 from .application.use_cases import (
     AskAssistant,
+    ClassifyHemoglobin,
     GetAlerts,
     GetFamilySummary,
     GetHealthDashboard,
@@ -13,6 +14,7 @@ from .application.use_cases import (
     LogSupplement,
     PlanHomeVisits,
     PrioritizeChildren,
+    RecordHemoglobin,
     RegisterChild,
     Settings,
     UpdateChildClinical,
@@ -26,13 +28,16 @@ from .infrastructure.adapters import (
     JsonTerritory,
     LimaClock,
     LocalPhotoStorage,
+    load_hb_norm,
 )
 from .infrastructure.ai.llm import ClaudeClient, LLMAssistant, LLMPlateAnalyzer, OpenAICompatibleClient, UsageMeter
 from .infrastructure.ai.local import LocalAssistant, LocalPlateAnalyzer
+from .domain.services.hemoglobin import HbClassifier
 from .infrastructure.ai.resilient import ResilientAnalyzer, ResilientAssistant
 from .infrastructure.persistence.sqlite import (
     Database,
     SqliteChildRepository,
+    SqliteHbReadingRepository,
     SqliteMealRepository,
     SqliteSupplementRepository,
 )
@@ -72,6 +77,8 @@ class Container:
     family_summary: GetFamilySummary
     prioritize: PrioritizeChildren
     update_clinical: UpdateChildClinical
+    classify_hb: ClassifyHemoglobin
+    record_hb: RecordHemoglobin
     plan_visits: PlanHomeVisits
     dashboard: GetHealthDashboard
     ask: AskAssistant
@@ -79,6 +86,7 @@ class Container:
     children: SqliteChildRepository
     meals: SqliteMealRepository
     supplements: SqliteSupplementRepository
+    hb_readings: SqliteHbReadingRepository
     catalog: JsonFoodCatalog
     territory: JsonTerritory
     bus: InMemoryEventBus
@@ -111,6 +119,8 @@ def build_container(cfg: Config, clock: Clock | None = None) -> Container:
     analyzer, assistant = build_ai(cfg, usage)
     settings = Settings(review_threshold=cfg.review_threshold)
     prioritize = PrioritizeChildren(children, meals, sups, clock)
+    hb_readings = SqliteHbReadingRepository(db)
+    classify_hb = ClassifyHemoglobin(children, territory, HbClassifier(load_hb_norm(cfg.data_dir / "norma_hb.json")), clock)
     knowledge = (cfg.data_dir / "conocimiento.md").read_text(encoding="utf-8")
     return Container(
         cfg=cfg,
@@ -120,10 +130,12 @@ def build_container(cfg: Config, clock: Clock | None = None) -> Container:
         family_summary=GetFamilySummary(children, meals, sups, catalog, clock),
         prioritize=prioritize,
         update_clinical=UpdateChildClinical(children, bus),
+        classify_hb=classify_hb,
+        record_hb=RecordHemoglobin(children, hb_readings, classify_hb, bus),
         plan_visits=PlanHomeVisits(prioritize, territory),
         dashboard=GetHealthDashboard(prioritize, meals, clock),
         ask=AskAssistant(assistant, knowledge, children, clock),
         alerts=GetAlerts(children, sups, clock),
-        children=children, meals=meals, supplements=sups, catalog=catalog, territory=territory,
+        children=children, meals=meals, supplements=sups, hb_readings=hb_readings, catalog=catalog, territory=territory,
         bus=bus, analyzer=analyzer, assistant=assistant, usage=usage, clock=clock, db=db, photos=photos,
     )

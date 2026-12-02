@@ -49,7 +49,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 18px; }
 .map.small { height: 300px; }
 
 label { font-size: 13px; font-weight: 600; display: block; margin: 10px 0 4px; }
-input[type=text], textarea, select, input[type=number] {
+input[type=text], textarea, select, input[type=number], input[type=date] {
   width: 100%; padding: 10px 12px; border: 1px solid var(--linea); border-radius: 10px;
   font: inherit; background: #fff;
 }

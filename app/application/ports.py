@@ -6,7 +6,7 @@ from collections.abc import Callable
 from datetime import date
 
 from ..domain.events import DomainEvent
-from ..domain.models import Child, Food, GeoPoint, Meal, PlateAnalysis, SupplementLog
+from ..domain.models import Child, Food, GeoPoint, HbReading, Meal, PlateAnalysis, SupplementLog
 
 
 class PlateAnalyzer(ABC):
@@ -50,6 +50,13 @@ class SupplementRepository(ABC):
     def for_child(self, child_id: str, since: date | None = None) -> list[SupplementLog]: ...
 
 
+class HbReadingRepository(ABC):
+    @abstractmethod
+    def add(self, reading: HbReading) -> None: ...
+    @abstractmethod
+    def for_child(self, child_id: str) -> list[HbReading]: ...
+
+
 class FoodCatalog(ABC):
     @abstractmethod
     def all(self) -> list[Food]: ...
@@ -66,6 +73,10 @@ class Territory(ABC):
     def sector_point(self, name: str) -> GeoPoint: ...
     @abstractmethod
     def facility(self) -> GeoPoint: ...
+
+    def sector_altitude(self, name: str) -> int | None:
+        """Altura del sector en m s. n. m. (None si no se conoce)."""
+        return None
 
 
 class PhotoStorage(ABC):

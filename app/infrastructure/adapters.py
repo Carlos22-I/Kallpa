@@ -15,6 +15,7 @@ from zoneinfo import ZoneInfo
 from ..application.ports import Clock, EventBus, FoodCatalog, PhotoStorage, Territory
 from ..domain.events import DomainEvent
 from ..domain.models import Food, GeoPoint
+from ..domain.services.hemoglobin import HbNorm
 
 log = logging.getLogger("kallpa.events")
 
@@ -55,6 +56,15 @@ class JsonTerritory(Territory):
 
     def facility(self):
         return self._facility
+
+    def sector_altitude(self, name):
+        s = next((s for s in self._sectors if s["nombre"] == name), None)
+        return int(s["altitud_msnm"]) if s and s.get("altitud_msnm") is not None else None
+
+
+def load_hb_norm(path: Path) -> HbNorm:
+    """Tablas 1 y 13 de la NTS 213 (RM 429-2024) desde un archivo versionado."""
+    return HbNorm.from_dict(json.loads(path.read_text(encoding="utf-8")))
 
 
 PHOTO_NAME_RE = re.compile(r"^[0-9a-f]{32}\.jpg$")

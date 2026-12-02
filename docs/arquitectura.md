@@ -304,7 +304,7 @@ RAG: la base de conocimiento validada va en el contexto; el prompt prohíbe dosi
 | `tests/test_ai.py` | Extractor local (incluido el quechua), validación de la salida del LLM, adaptador con cliente falso, fallback y circuit breaker, el asistente no da dosis |
 | `tests/test_api.py` | Consentimiento, flujo familiar, EXIF, alertas, registro clínico, token, visitas |
 
-`pytest -q` → **66 pruebas, < 1 s, sin red**. CI en GitHub Actions.
+`pytest -q` → **141 pruebas, ~2 s, sin red**. CI en GitHub Actions.
 
 ---
 
