@@ -11,6 +11,7 @@ from flask import Blueprint, current_app, jsonify, request
 
 from ..application.use_cases import UNSET, NotFound, ValidationError
 from ..container import Container
+from .sesion import PanelSessions
 from .serializers import HB_ES, child_admin, child_public, hb_classification_dto, hb_reading_dto, meal_dto, route_dto
 
 public = Blueprint("public", __name__, url_prefix="/api")
@@ -81,6 +82,10 @@ def limiter() -> RateLimiter:
     return current_app.extensions["kallpa_limiter"]
 
 
+def sessions() -> PanelSessions:
+    return current_app.extensions["kallpa_sesiones"]
+
+
 def client_ip() -> str:
     # remote_addr ya es la IP real si TRUSTED_PROXIES está configurado (ProxyFix); nunca se lee
     # X-Forwarded-For directamente porque el cliente puede falsificarlo.
@@ -118,15 +123,34 @@ def guard_code(f):
     return w
 
 
+def _token_ok() -> bool:
+    return hmac.compare_digest(request.headers.get("X-Panel-Token", ""), c().cfg.panel_token)
+
+
 @panel.before_request
 def auth():
+    """Acepta una sesión firmada vigente (navegador, ADR-010) o el token del panel (scripts y pruebas)."""
     key = ("fallo", client_ip())
     if limiter().count(key) >= c().cfg.failed_lookups_per_hour:
         return _too_many()
-    if not hmac.compare_digest(request.headers.get("X-Panel-Token", ""), c().cfg.panel_token):
+    session = request.headers.get("X-Panel-Session", "")
+    if session and request.endpoint != "panel.open_session":
+        state = sessions().check(session)
+        if state == "ok":
+            return None
+        if state == "vencida":     # firma auténtica: no es un ataque, no suma al bloqueo
+            return jsonify(error="Sesión vencida", codigo="sesion_vencida"), 401
+    if not _token_ok():
         limiter().add(key)
         return jsonify(error="No autorizado"), 401
     return None
+
+
+@panel.post("/sesion")
+def open_session():
+    """Abre una sesión del panel. Exige el token: una sesión no puede renovarse a sí misma."""
+    s, exp = sessions().issue()
+    return jsonify(sesion=s, vence=exp, duracion_s=sessions().ttl_s, inactividad_min=c().cfg.panel_idle_minutes), 201
 
 
 # ---------------- Familias ----------------
@@ -140,7 +164,8 @@ def health():
 def config():
     t = c().territory
     return jsonify(sectores=t.sectors(), centro={"lat": t.center.lat, "lng": t.center.lng},
-                   establecimiento={"lat": t.facility().lat, "lng": t.facility().lng, "nombre": t.facility_name})
+                   establecimiento={"lat": t.facility().lat, "lng": t.facility().lng, "nombre": t.facility_name},
+                   panel_sesion={"horas": c().cfg.panel_session_hours, "inactividad_min": c().cfg.panel_idle_minutes})
 
 
 @public.get("/alimentos")

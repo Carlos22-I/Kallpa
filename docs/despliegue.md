@@ -103,6 +103,8 @@ git push
 | Variable | Por defecto | Para qué |
 |---|---|---|
 | `DEMO_CODE` | `K-DEMO1` | Código fijo del jurado. No se puede eliminar desde "Eliminar mis datos" |
+| `PANEL_SESION_HORAS` | `8` | ADR-010: duración máxima de la sesión del panel. Al cumplirse, el servidor la rechaza y se vuelve a pedir el token |
+| `PANEL_INACTIVIDAD_MIN` | `30` | ADR-010: minutos sin actividad antes de que el panel cierre la sesión en el navegador |
 | `RETENTION_PHOTO_DAYS` | `90` | ADR-009: al iniciar, la app borra las fotos de platos más antiguas que este plazo (la comida y su análisis quedan). `0` lo desactiva |
 
 ## Opción alternativa — Docker en su PC
