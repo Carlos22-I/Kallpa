@@ -36,7 +36,7 @@ In Apurímac, in the Peruvian Andes, **55.8% of children aged 6–35 months had 
 - **Assistant:** RAG over a curated knowledge base, with a BM25 fallback.
 - **Explainable risk scoring**, an exponential-smoothing adherence trend, an age-aware recipe recommender, and nearest-neighbor + 2-opt routing.
 - **Privacy:** family codes instead of national ID numbers, mandatory consent, photos re-encoded without EXIF, and photos showing a person are never stored.
-- 141 automated tests running in a few seconds in CI; Docker; one-click Render deploy.
+- 147 automated tests running in a few seconds in CI; Docker; one-click Render deploy.
 
 ## Responsible AI
 Kallpa **does not diagnose and does not dose**: only health staff record hemoglobin status and the supplement scheme. The model's confidence is always shown. The LLM's role is limited to perception, and every number is traceable to a food table that nutritionists can audit. The priority formula is public. Data is minimized and families give consent. Missing records *increase* priority, so families who log less are not left behind.
@@ -48,7 +48,7 @@ Kallpa **does not diagnose and does not dose**: only health staff record hemoglo
 - Building without real patient data: a realistic simulation that we clearly label as simulated.
 
 ## Accomplishments
-A complete working loop: plate → AI → iron → tips → supplement → prioritization → alert → visit route. Clean architecture, 141 tests, bilingual support, and a low-bandwidth design.
+A complete working loop: plate → AI → iron → tips → supplement → prioritization → alert → visit route. Clean architecture, 147 tests, bilingual support, and a low-bandwidth design.
 
 ## What we learned
 In health, the architecture is the safety feature: deciding *what the AI is allowed to decide* mattered more than the model itself.
@@ -61,7 +61,7 @@ A pilot with a health facility in Abancay, with the food table validated against
 ---
 
 ## Versión en español (resumen)
-**Kallpa** (fuerza, en quechua) ataca la anemia infantil en Apurímac, que llegó a 55.8 % en niños de 6 a 35 meses en 2023. La familia fotografía o describe (en español o quechua) el plato del niño. La IA reconoce los alimentos de un catálogo cerrado y Kallpa calcula el hierro con una tabla de alimentos, da un puntaje con razones y consejos, registra el suplemento y sugiere recetas locales. El establecimiento de salud ve a los niños priorizados de 0 a 100 con razones explicables, recibe alertas (molestias, 3 días sin suplemento, anemia severa) y planifica la ruta de visitas domiciliarias. Arquitectura hexagonal, circuit breaker con respaldo local, RAG, 141 pruebas. **No diagnostica ni dosifica:** eso lo hace el personal de salud.
+**Kallpa** (fuerza, en quechua) ataca la anemia infantil en Apurímac, que llegó a 55.8 % en niños de 6 a 35 meses en 2023. La familia fotografía o describe (en español o quechua) el plato del niño. La IA reconoce los alimentos de un catálogo cerrado y Kallpa calcula el hierro con una tabla de alimentos, da un puntaje con razones y consejos, registra el suplemento y sugiere recetas locales. El establecimiento de salud ve a los niños priorizados de 0 a 100 con razones explicables, recibe alertas (molestias, 3 días sin suplemento, anemia severa) y planifica la ruta de visitas domiciliarias. Arquitectura hexagonal, circuit breaker con respaldo local, RAG, 147 pruebas. **No diagnostica ni dosifica:** eso lo hace el personal de salud.
 
 ## Galería sugerida
 1. Portada: logo + "Wawanchikpa kallpan — la fuerza de nuestros niños".

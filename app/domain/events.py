@@ -52,3 +52,13 @@ class HbClassificationOverridden(DomainEvent):
     suggested: str
     final: str
     reason: str
+
+
+@dataclass(frozen=True)
+class FamilyDataErased(DomainEvent):
+    """La familia eliminó sus datos (ADR-009). Solo quedan los conteos, nada que la identifique."""
+    child_id: str
+    meals: int
+    supplements: int
+    hb_readings: int
+    photos: int

@@ -95,6 +95,14 @@
           <li>La IA solo reconoce los alimentos; el hierro se calcula con una <b>tabla de alimentos</b> y te mostramos su confianza.</li>
           <li>Si en la foto aparece una persona, la foto <b>no se guarda</b>.</li>
         </ul>
+        <details class="edit" style="margin-top:12px"><summary>🗑️ Eliminar mis datos</summary>
+          <p class="muted">Se borran tu niño o niña, sus comidas, las fotos, el registro del suplemento y los dosajes de hemoglobina. <b>No se puede deshacer.</b> El establecimiento de salud dejará de ver este registro.</p>
+          <form id="f-borrar">
+            <label for="borrar-codigo">Para confirmar, escribe tu código familiar</label>
+            <input type="text" id="borrar-codigo" autocomplete="off" placeholder="K-XXXXX" style="text-transform:uppercase">
+            <div style="margin-top:8px"><button class="btn danger">Eliminar mis datos</button></div>
+          </form>
+        </details>
       </section>
     </div>
   </section>

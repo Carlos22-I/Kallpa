@@ -57,6 +57,12 @@ class HbReadingRepository(ABC):
     def for_child(self, child_id: str) -> list[HbReading]: ...
 
 
+class FamilyDataEraser(ABC):
+    """Borra todo lo de un niño en UNA transacción (ADR-009): o se borra todo o no se borra nada."""
+    @abstractmethod
+    def erase(self, child_id: str, photo_names: list[str]) -> dict[str, int]: ...
+
+
 class FoodCatalog(ABC):
     @abstractmethod
     def all(self) -> list[Food]: ...
@@ -82,6 +88,9 @@ class Territory(ABC):
 class PhotoStorage(ABC):
     @abstractmethod
     def save(self, data: bytes, mime: str) -> str: ...
+
+    def delete(self, name: str) -> None:
+        """Borra la foto si existe (no falla si ya no está)."""
 
     def load(self, name: str) -> bytes | None:
         """Devuelve la foto guardada (JPEG) o None si no existe."""
