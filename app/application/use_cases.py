@@ -6,6 +6,7 @@ from datetime import date, timedelta
 
 from ..domain.events import (
     ChildStatusUpdated,
+    ExpiredPhotosPurged,
     FamilyDataErased,
     HbClassificationOverridden,
     MealLogged,
@@ -124,6 +125,31 @@ class EraseFamilyData:
         self.bus.publish(FamilyDataErased(child_id=child.id, meals=counts["comidas"], supplements=counts["suplemento"],
                                           hb_readings=counts["dosajes_hb"], photos=counts["fotos"]))
         return counts
+
+
+class PurgeExpiredPhotos:
+    """ADR-009 (E5-1): borra las fotos de platos más antiguas que el plazo y deja la comida con su análisis.
+
+    Se puede repetir sin riesgo: si se corta a la mitad, la próxima ejecución termina el trabajo.
+    """
+
+    def __init__(self, meals: MealRepository, photos: PhotoStorage, bus: EventBus, clock: Clock, days: int):
+        self.meals, self.photos, self.bus, self.clock, self.days = meals, photos, bus, clock, days
+
+    def execute(self) -> int:
+        if self.days <= 0:
+            return 0
+        cutoff = self.clock.today() - timedelta(days=self.days)
+        purged = 0
+        for meal_id, path, created in self.meals.with_photos():
+            if local_date(created) >= cutoff:
+                continue
+            self.photos.delete(path.rsplit("/", 1)[-1])   # primero la foto: si falla, la comida la sigue apuntando
+            self.meals.clear_photo(meal_id)
+            purged += 1
+        if purged:
+            self.bus.publish(ExpiredPhotosPurged(photos=purged, older_than_days=self.days))
+        return purged
 
 
 class LogMeal:

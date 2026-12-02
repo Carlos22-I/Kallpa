@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Callable
-from datetime import date
+from datetime import date, datetime
 
 from ..domain.events import DomainEvent
 from ..domain.models import Child, Food, GeoPoint, HbReading, Meal, PlateAnalysis, SupplementLog
@@ -41,6 +41,11 @@ class MealRepository(ABC):
     def for_child(self, child_id: str, since: date | None = None) -> list[Meal]: ...
     @abstractmethod
     def all_since(self, since: date) -> list[Meal]: ...
+    @abstractmethod
+    def with_photos(self) -> list[tuple[str, str, datetime]]:
+        """(id de la comida, ruta de la foto, fecha) de las comidas que todavía tienen foto."""
+    @abstractmethod
+    def clear_photo(self, meal_id: str) -> None: ...
 
 
 class SupplementRepository(ABC):

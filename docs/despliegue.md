@@ -96,6 +96,14 @@ git push
 | `SSL connection is required` | Falta `?sslmode=require` al final | Agregarlo |
 | Primera carga muy lenta | Render y Neon despertando | Normal en planes gratuitos (≈ 1 min); luego es rápida |
 | Los datos se "reinician" en cada despliegue | El Start Command tiene `--reset` | Quitar `--reset` |
+| Se unió un PR a `main` y la página sigue igual | El despliegue automático está desactivado o el servicio apunta a otro repo o rama | Render → *Manual Deploy → Deploy latest commit*. En *Settings*: repo `Carlos22-I/Kallpa`, rama `main`, **Auto-Deploy: On Commit** |
+| Los niños de la demo no tienen historial de hemoglobina | La semilla se creó antes de ADR-008 | Una sola vez, en la *Shell* de Render: `python -m app.seed --reset` (borra y vuelve a crear los datos simulados; `K-DEMO1` se mantiene) |
+
+## Variables opcionales
+| Variable | Por defecto | Para qué |
+|---|---|---|
+| `DEMO_CODE` | `K-DEMO1` | Código fijo del jurado. No se puede eliminar desde "Eliminar mis datos" |
+| `RETENTION_PHOTO_DAYS` | `90` | ADR-009: al iniciar, la app borra las fotos de platos más antiguas que este plazo (la comida y su análisis quedan). `0` lo desactiva |
 
 ## Opción alternativa — Docker en su PC
 ```bash

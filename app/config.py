@@ -41,6 +41,7 @@ class Config:
     failed_lookups_per_hour: int = 20     # códigos/tokens equivocados por IP antes de bloquear
     trusted_proxies: int = 0              # nº de proxies delante de la app (Render = 1); 0 = conexión directa
     demo_code: str = "K-DEMO1"            # código del jurado: no se puede eliminar desde la app
+    retention_photo_days: int = 90         # ADR-009: días que se guarda la foto de un plato (0 = sin límite)
     testing: bool = False
 
     @classmethod
@@ -67,4 +68,5 @@ class Config:
             failed_lookups_per_hour=int(e("FAILED_LOOKUPS_PER_HOUR", "20")),
             trusted_proxies=int(e("TRUSTED_PROXIES", "0")),
             demo_code=(e("DEMO_CODE", "K-DEMO1") or "K-DEMO1").strip().upper(),
+            retention_photo_days=int(e("RETENTION_PHOTO_DAYS", "90")),
         )
