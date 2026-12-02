@@ -96,10 +96,57 @@
     </div>`;
   }
 
+  /* E1-4: evolución de la Hb ajustada (una serie) con el umbral "sin anemia" de la Tabla 13 como referencia. */
+  function hbChart(h) {
+    const pts = h.slice(0, 8).reverse();                    // del más antiguo al más reciente
+    if (pts.length < 2) return "";
+    const W = 520, H = 150, L = 34, R = 92, T = 12, B = 24;
+    const t = pts.map((p) => Date.parse(p.fecha)), t0 = Math.min(...t), t1 = Math.max(...t);
+    const ys = pts.flatMap((p) => [p.hb_ajustada, p.umbral_sin_anemia ?? p.hb_ajustada]);
+    const y0 = Math.floor(Math.min(...ys) - 0.5), y1 = Math.ceil(Math.max(...ys) + 0.5);
+    const x = (v) => L + (t1 === t0 ? (W - L - R) / 2 : ((v - t0) / (t1 - t0)) * (W - L - R));
+    const y = (v) => T + ((y1 - v) / (y1 - y0)) * (H - T - B);
+    const ticks = [y0, Math.round((y0 + y1) / 2), y1];
+    const grid = ticks.map((v) => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="g"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join("");
+    // Umbral como escalón: cambia de 10.5 a 11.0 g/dL cuando el niño cumple 24 meses.
+    const thr = pts.filter((p) => p.umbral_sin_anemia != null);
+    const step = thr.length ? thr.map((p, i) => {
+      const px = x(Date.parse(p.fecha)), py = y(p.umbral_sin_anemia);
+      return i ? `H${px} V${py}` : `M${L} ${py} H${px}`;
+    }).join(" ") + ` H${W - R}` : "";
+    const last = thr[thr.length - 1];
+    const line = pts.map((p, i) => `${i ? "L" : "M"}${x(Date.parse(p.fecha))} ${y(p.hb_ajustada)}`).join(" ");
+    const dots = pts.map((p) => {
+      const cx = x(Date.parse(p.fecha)), cy = y(p.hb_ajustada);
+      const tip = `${p.fecha} · Hb ajustada ${fmt(p.hb_ajustada)} g/dL · ${p.estado_final_texto}`;
+      return `<g class="pt" data-tip="${esc(tip)}"><circle cx="${cx}" cy="${cy}" r="11" class="hit"/><circle cx="${cx}" cy="${cy}" r="4.5" class="dot"/></g>`;
+    }).join("");
+    const lastP = pts[pts.length - 1];
+    return `<figure class="hb-chart"><figcaption>Evolución de la Hb ajustada (g/dL)</figcaption>
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Hemoglobina ajustada de ${pts.length} dosajes; el último ${fmt(lastP.hb_ajustada)} g/dL">
+        ${grid}
+        ${step ? `<path d="${step}" class="thr"/><text x="${W - R + 6}" y="${y(last.umbral_sin_anemia) + 4}" class="lbl">sin anemia ≥ ${fmt(last.umbral_sin_anemia)}</text>` : ""}
+        <path d="${line}" class="ln"/>${dots}
+        <text x="${x(Date.parse(lastP.fecha)) + 8}" y="${y(lastP.hb_ajustada) - 8}" class="val">${fmt(lastP.hb_ajustada)}</text>
+        <text x="${L}" y="${H - 6}">${esc(pts[0].fecha)}</text><text x="${W - R}" y="${H - 6}" text-anchor="end">${esc(lastP.fecha)}</text>
+      </svg><div class="tip" hidden></div></figure>`;
+  }
+
+  // Tooltip del gráfico: el área de toque (r = 11) es más grande que el punto.
+  $("ninos").addEventListener("pointerover", (e) => {
+    const g = e.target.closest(".hb-chart .pt"); if (!g) return;
+    const fig = g.closest(".hb-chart"), tip = fig.querySelector(".tip"), r = g.getBoundingClientRect(), f = fig.getBoundingClientRect();
+    tip.textContent = g.dataset.tip; tip.hidden = false;
+    tip.style.left = `${Math.min(r.left - f.left, f.width - 220)}px`; tip.style.top = `${r.top - f.top - 34}px`;
+  });
+  $("ninos").addEventListener("pointerout", (e) => {
+    const g = e.target.closest(".hb-chart .pt"); if (g) g.closest(".hb-chart").querySelector(".tip").hidden = true;
+  });
+
   async function loadHistory(box) {
     try {
       const h = await papi(`/ninos/${box.dataset.kid}/hemoglobina`);
-      box.querySelector(".hb-hist").innerHTML = h.length ? `<div class="muted" style="margin-top:8px"><b>Dosajes registrados</b>${h.slice(0, 5).map((r) =>
+      box.querySelector(".hb-hist").innerHTML = h.length ? `${hbChart(h)}<div class="muted" style="margin-top:8px"><b>Dosajes registrados</b>${h.slice(0, 5).map((r) =>
         `<div>${esc(r.fecha)} · ${fmt(r.hb_observada)} → ${fmt(r.hb_ajustada)} g/dL · <b>${esc(r.estado_final_texto)}</b>${r.corregida ? ` (sugerida: ${esc(r.sugerencia_texto)}; motivo: ${esc(r.motivo)})` : ""} · ${esc(r.profesional)}</div>`).join("")}</div>` : "";
     } catch (err) { toast(err.message); }
   }

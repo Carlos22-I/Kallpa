@@ -167,3 +167,17 @@ details.edit { margin-top: 8px; } details.edit summary { cursor: pointer; color:
 .code-dialog::backdrop { background: rgba(20, 30, 25, .55); }
 .code-dialog h2 { margin: 0 0 8px; font-size: 20px; }
 .code-big { font: 800 34px/1.2 ui-monospace, Consolas, monospace; letter-spacing: 4px; text-align: center; background: var(--verde-claro); color: var(--verde); padding: 14px; border-radius: 12px; margin: 12px 0; user-select: all; -webkit-user-select: all; }
+
+/* E1-4: evolución de la hemoglobina (una serie, sin leyenda: el título la nombra) */
+.hb-chart { position: relative; margin: 10px 0 0; }
+.hb-chart figcaption { font-size: 12.5px; font-weight: 600; color: var(--tinta); margin-bottom: 2px; }
+.hb-chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.hb-chart text { font-size: 11px; fill: var(--gris); }
+.hb-chart .g { stroke: var(--linea); stroke-width: 1; }
+.hb-chart .thr { fill: none; stroke: var(--gris); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.hb-chart .ln { fill: none; stroke: var(--verde-2); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.hb-chart .dot { fill: var(--verde-2); stroke: #fff; stroke-width: 2; }
+.hb-chart .hit { fill: transparent; cursor: pointer; }
+.hb-chart .pt:hover .dot { r: 6; }
+.hb-chart .val { fill: var(--tinta); font-weight: 700; }
+.hb-chart .tip { position: absolute; background: var(--tinta); color: #fff; font-size: 12px; padding: 5px 8px; border-radius: 6px; pointer-events: none; white-space: nowrap; z-index: 5; }
