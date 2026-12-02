@@ -62,7 +62,7 @@ app/
 └── container.py     # Raíz de composición
 web/                 # App familiar y panel (HTML/JS sin build)
 data/                # Catálogo de alimentos, recetas, base de conocimiento, sectores
-tests/               # 186 pruebas
+tests/               # 190 pruebas
 docs/                # Visión, hoja de ruta, arquitectura (C4), 9 ADRs, IA responsable, Devpost, guion de video
 ```
 

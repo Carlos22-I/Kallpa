@@ -15,6 +15,7 @@ from .application.use_cases import (
     LogSupplement,
     PlanHomeVisits,
     PrioritizeChildren,
+    PurgeExpiredPhotos,
     RecordHemoglobin,
     RegisterChild,
     Settings,
@@ -82,6 +83,7 @@ class Container:
     classify_hb: ClassifyHemoglobin
     record_hb: RecordHemoglobin
     erase_family: EraseFamilyData
+    purge_photos: PurgeExpiredPhotos
     plan_visits: PlanHomeVisits
     dashboard: GetHealthDashboard
     ask: AskAssistant
@@ -135,6 +137,7 @@ def build_container(cfg: Config, clock: Clock | None = None) -> Container:
         update_clinical=UpdateChildClinical(children, bus),
         classify_hb=classify_hb,
         record_hb=RecordHemoglobin(children, hb_readings, classify_hb, bus),
+        purge_photos=PurgeExpiredPhotos(meals, photos, bus, clock, cfg.retention_photo_days),
         erase_family=EraseFamilyData(children, meals, SqlFamilyDataEraser(db), photos, bus, (cfg.demo_code,)),
         plan_visits=PlanHomeVisits(prioritize, territory),
         dashboard=GetHealthDashboard(prioritize, meals, clock),

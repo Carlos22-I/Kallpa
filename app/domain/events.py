@@ -62,3 +62,10 @@ class FamilyDataErased(DomainEvent):
     supplements: int
     hb_readings: int
     photos: int
+
+
+@dataclass(frozen=True)
+class ExpiredPhotosPurged(DomainEvent):
+    """Se borraron fotos de platos más antiguas que el plazo de ADR-009 (la comida y su análisis quedan)."""
+    photos: int
+    older_than_days: int
