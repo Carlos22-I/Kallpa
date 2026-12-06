@@ -21,8 +21,10 @@ const Kallpa = (() => {
      después en años y meses ("3 años y 4 meses"). */
   function edadTexto(meses) {
     const m = Math.max(0, Math.floor(Number(meses) || 0));
-    if (m < 24) return m === 1 ? "1 mes" : `${m} meses`;
     const a = Math.floor(m / 12), r = m % 12;
+    // App familiar en runasimi ("18 killayuq", "3 wata 4 killayuq"); el panel no carga i18n.js.
+    if (typeof I18n !== "undefined" && I18n.lang === "qu") return m < 24 ? `${m} killayuq` : r === 0 ? `${a} watayuq` : `${a} wata ${r} killayuq`;
+    if (m < 24) return m === 1 ? "1 mes" : `${m} meses`;
     return r === 0 ? `${a} años` : `${a} años y ${r} ${r === 1 ? "mes" : "meses"}`;
   }
 

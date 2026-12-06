@@ -4,6 +4,7 @@ from __future__ import annotations
 from ..domain.models import Child, HbReading, Meal, VisitRoute
 from ..domain.services.hemoglobin import HbClassification
 from ..domain.services.nutrition import meal_verdict
+from . import runasimi
 
 HB_ES = {"sin_dato": "Sin dosaje", "sin_anemia": "Sin anemia", "leve": "Anemia leve",
          "moderada": "Anemia moderada", "severa": "Anemia severa"}
@@ -47,14 +48,17 @@ def hb_reading_dto(h: HbReading) -> dict:
             "registrado": h.created_at.isoformat()}
 
 
-def meal_dto(m: Meal) -> dict:
+def meal_dto(m: Meal, lang: str | None = None) -> dict:
+    """lang="qu": titular y consejos en quechua; las razones del puntaje (técnicas) quedan en castellano."""
+    qu = runasimi.wants_quechua(lang)
+    verdict = meal_verdict(m.score, bool(m.items))
     return {"id": m.id, "fecha": m.created_at.isoformat(), "descripcion": m.description, "foto": m.photo_path,
             "alimentos": [{"id": i.food_id, "nombre": i.name, "gramos": i.grams, "hierro_mg": i.iron_mg,
                            "origen_animal": i.heme} for i in m.items],
             "hierro_total_mg": m.total_iron_mg, "hierro_hemo_mg": m.heme_iron_mg,
             "hierro_absorbible_mg": m.absorbable_iron_mg, "puntaje": m.score,
-            "veredicto": meal_verdict(m.score, bool(m.items)), "razones": m.reasons,
-            "consejos": m.tips, "confianza": m.confidence, "proveedor": m.provider, "estado": m.status.value}
+            "veredicto": runasimi.verdict(verdict) if qu else verdict, "razones": m.reasons,
+            "consejos": [runasimi.tip(t) for t in m.tips] if qu else m.tips, "confianza": m.confidence, "proveedor": m.provider, "estado": m.status.value}
 
 
 def route_dto(r: VisitRoute, by_id: dict) -> dict:
