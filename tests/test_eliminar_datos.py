@@ -21,7 +21,7 @@ def _with_everything(client, code, jpeg):
     return kid
 
 
-def test_eliminar_mis_datos_borra_todo(client, family, jpeg_with_exif):
+def test_eliminar_mis_datos_borra_todo(client, family, jpeg_with_exif, vision):
     kid = _with_everything(client, family, jpeg_with_exif)
     photo = client.get(f"/api/familias/{family}").json["historial"][-1]["foto"]
     assert client.get(photo).status_code == 200

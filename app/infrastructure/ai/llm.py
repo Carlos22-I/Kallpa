@@ -222,7 +222,7 @@ def _clamp(x, lo, hi, default):
         return default
 
 
-def to_plate_analysis(data: dict, valid_ids: set[str], provider: str) -> PlateAnalysis:
+def to_plate_analysis(data: dict, valid_ids: set[str], provider: str, image_reviewed: bool = False) -> PlateAnalysis:
     """Valida la salida del modelo: ids fuera del catálogo se descartan, valores se acotan."""
     foods = []
     for f in data.get("foods", []) or []:
@@ -238,6 +238,7 @@ def to_plate_analysis(data: dict, valid_ids: set[str], provider: str) -> PlateAn
         note=str(data.get("note", ""))[:200],
         provider=provider,
         language=str(data.get("language", "es"))[:6],
+        image_reviewed=image_reviewed,
     )
 
 
@@ -251,7 +252,7 @@ class LLMPlateAnalyzer(PlateAnalyzer):
         text = self.client.complete(PLATE_PROMPT.replace("{catalog}", cat_txt),
                                     f"Descripción de la familia: {description or '(sin descripción)'}", image, mime,
                                     max_tokens=1500)
-        return to_plate_analysis(extract_json(text), {f.id for f in catalog}, self.client.name)
+        return to_plate_analysis(extract_json(text), {f.id for f in catalog}, self.client.name, image_reviewed=bool(image))
 
 
 class LLMAssistant(FamilyAssistant):
