@@ -2,6 +2,8 @@
 
 Formato: grabación de pantalla + voz en español + **subtítulos en inglés**. Súbanlo a YouTube como "No listado".
 
+Subtítulos listos: [`video/subtitulos-en.srt`](video/subtitulos-en.srt) (40 bloques, tiempos según esta tabla). En YouTube Studio → *Subtítulos* → *Subir archivo* → *Con sincronización*. Si la narración no coincide con los tiempos, usen *Sincronización automática* con el mismo texto.
+
 Antes de grabar: despliegue con API key (para mostrar la foto), `python -m app.seed --reset`, y la **foto real de un plato** preparado por el equipo (sangrecita con arroz, por ejemplo) **sin personas**. Si filman a una familia, pidan su autorización por escrito; mejor usen solo manos y platos.
 
 | Tiempo | En pantalla | Narración |
