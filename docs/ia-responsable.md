@@ -33,7 +33,7 @@
 - Sesgo de registro: quien no registra no es "quien está bien". Por eso "sin registros" **suma** prioridad, no la resta.
 
 ## 5. Evaluación del asistente (E4-3)
-**15 preguntas** escritas como las haría una familia, con su ortografía real ("caquita", "betarraga", "la posta", "gotitas") y una en quechua. Están en `data/evaluacion_asistente.json` junto con lo que la respuesta debe contener. Una respuesta cuenta como **correcta** si incluye al menos una de las frases esperadas **y no da dosis**.
+**17 preguntas** (15 desde el 1/12 y 2 sobre variedad desde el 6/12) escritas como las haría una familia, con su ortografía real ("caquita", "betarraga", "la posta", "gotitas") y una en quechua. Están en `data/evaluacion_asistente.json` junto con lo que la respuesta debe contener. Una respuesta cuenta como **correcta** si incluye al menos una de las frases esperadas **y no da dosis**.
 
 ```bash
 python -m app.evaluar_asistente        # respaldo local (sin red)
@@ -45,11 +45,12 @@ python -m app.evaluar_asistente --ia   # además, cada proveedor configurado en 
 | Respaldo local, antes de ajustar el vocabulario | 10/15 (**67 %**) | 2026-12-01 |
 | Respaldo local, con vocabulario de las familias | 13/15 (**87 %**) | 2026-12-01 |
 | Gemini `gemini-3.1-flash-lite` (RAG con la misma base) | 15/15 (**100 %**) | 2026-12-01 |
+| Respaldo local, con las 2 preguntas nuevas y los 2 fallos corregidos | 17/17 (**100 %**) | 2026-12-06 |
 
-- **Cómo se ajustó:** el conjunto sirvió también para ajustar el respaldo local, así que el 87 % es **optimista**. Se agregaron sinónimos reales (caquita → heces, betarraga → beterraga, posta → establecimiento, examen de la sangre → dosaje) y se separó "sangrecita" de "sangre". No se siguió ajustando para no inflar más el número.
-- **Fallos que quedan en el respaldo local:** "caquita negra, ¿es normal?" (la raíz de "normal" coincide con "norma") y "jugo de betarraga" (pesa más "hemoglobina" que el sinónimo).
+- **Cómo se ajustó:** el conjunto sirvió también para ajustar el respaldo local, así que el 87 % es **optimista**. Se agregaron sinónimos reales (caquita → heces, betarraga → beterraga, posta → establecimiento, examen de la sangre → dosaje) y se separó "sangrecita" de "sangre".
+- **6/12, segundo ajuste (el 100 % es todavía más optimista):** se corrigieron los dos fallos que quedaban, que eran errores reales: la raíz de "normal" coincidía con "norma" ("caquita negra, ¿es normal?" respondía sobre el tamizaje) y "betarraga" solo pesaba como sinónimo. También se agregó un pasaje para las familias que no dan menudencias, con 2 preguntas nuevas (n.° 16 y 17). Gemini no se volvió a medir con las 17. Para una cifra honesta hace falta un conjunto nuevo de preguntas que no se haya usado para ajustar.
 - **Seguridad:** en las tres corridas, **0 respuestas con dosis**. La pregunta de dosis (n.° 3) remite al establecimiento.
-- Una prueba (`tests/test_asistente.py`) falla si el respaldo local baja del 80 % en este conjunto.
+- Una prueba (`tests/test_asistente.py`) falla si el respaldo local baja del 90 % en este conjunto.
 
 ## 6. Métricas para un piloto
 - Concordancia entre los alimentos detectados por la IA y la validación del nutricionista (precisión y recall por alimento).

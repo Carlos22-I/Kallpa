@@ -45,7 +45,7 @@ En Apurímac la anemia en niños de 6 a 35 meses alcanzó **55.8 % en 2023** (MI
 - **RF1** Registro del niño (menor de 5 años) con consentimiento y código familiar (sin DNI). El código se muestra hasta que la familia confirma que lo anotó.
 - **RF2** Registrar una comida por foto o texto (español o quechua) y estimar el hierro y su calidad.
 - **RF3** Registrar diariamente el suplemento y las molestias.
-- **RF4** Recomendar recetas locales según la edad y el hierro que falta hoy.
+- **RF4** Recomendar recetas locales según la edad y el hierro que falta hoy, variadas: sin repetir la fuente de hierro de la lista ni la más comida en la semana, con al menos una receta sin menudencias, rotando cada día y con el motivo de cada sugerencia.
 - **RF5** Priorizar niños con razones explicables.
 - **RF6** Generar alertas accionables.
 - **RF7** Planificar la ruta de visitas domiciliarias.
@@ -342,7 +342,7 @@ El prompt incluye los 53 ids del catálogo. El LLM devuelve `{id, gramos}`, la c
 ### 7.2 Cálculo nutricional (dominio)
 - Hierro por alimento = hierro por 100 g × gramos / 100 (tabla en `data/alimentos.json`).
 - Hierro absorbible estimado (educativo): hemínico × 0.25 + no hemínico × 0.05 × (1.6 con vitamina C) × (0.6 con té, café o leche).
-- **Puntaje "Plato con hierro" (0–100):** cobertura de un tercio de la referencia diaria (50), alimento de origen animal rico en hierro (25, o 12 si es animal común), vitamina C (15), segundo, puré o papilla en lugar de sopa (10; 5 si no se sabe), menos 15 por inhibidores (té, café, mate o leche) y menos 5 por gaseosa. Las razones muestran cada punto y suman el puntaje. Los consejos se ordenan por los puntos que sumaría seguirlos (máximo 3), se adaptan a la edad (lactancia exclusiva antes de los 6 meses; aplastado de 6 a 8, picado de 9 a 11) y el resultado lleva un titular ("Buen plato, puede tener más hierro") con los mismos cortes de color de la app (90, 70 y 40).
+- **Puntaje "Plato con hierro" (0–100):** cobertura de un tercio de la referencia diaria (50), alimento de origen animal rico en hierro (25, o 12 si es animal común), vitamina C (15), segundo, puré o papilla en lugar de sopa (10; 5 si no se sabe), menos 15 por inhibidores (té, café, mate o leche) y menos 5 por gaseosa. Las razones muestran cada punto y suman el puntaje. Los consejos se ordenan por los puntos que sumaría seguirlos (máximo 3), se adaptan a la edad (lactancia exclusiva antes de los 6 meses; aplastado de 6 a 8, picado de 9 a 11) y el resultado lleva un titular ("Buen plato, puede tener más hierro") con los mismos cortes de color de la app (90, 70 y 40). El alimento rico en hierro que se sugiere depende del plato (con pollo: hígado de pollo o sangrecita; con carne: bazo, hígado o bofe; con menestras: hígado o sangrecita) y, si no hay pista, rota cada día; si el plato no tiene fuente animal, también se ofrecen opciones sin menudencias.
 - Referencia diaria (IOM): 11 mg de 7 a 12 meses; 7 mg de 1 a 3 años.
 
 ### 7.3 Respaldo local
@@ -402,7 +402,7 @@ Coincidencia de sinónimos normalizados (sin tildes, sinónimos más largos prim
 | `tests/test_sesion_panel.py` *(nuevo)* | Ingreso con token, sesión de 8 h, límite exacto de vencimiento, sesión falsificada, una sesión no se renueva a sí misma, cambiar el token invalida las sesiones, bloqueo por IP solo con sesiones falsas |
 | `tests/test_postgres.py` | Adaptador de PostgreSQL con conexión falsa: traducción de marcadores, reintentos, orden de borrado |
 
-`pytest -q` → **233 pruebas, ~4 s, sin red**. El CI de GitHub Actions corre la suite completa **dos veces, con SQLite y con PostgreSQL**.
+`pytest -q` → **243 pruebas, ~4 s, sin red**. El CI de GitHub Actions corre la suite completa **dos veces, con SQLite y con PostgreSQL**.
 
 ---
 
