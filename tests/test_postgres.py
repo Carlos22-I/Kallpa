@@ -41,14 +41,15 @@ class FakeConn:
         self.closed = True
 
 
-def make(fail=0):
+def make(fail=0, clock=None):
     log, state, conns = [], {"n": fail}, []
 
     def connect():
         conns.append(FakeConn(log, state))
         return conns[-1]
 
-    return PostgresDatabase("postgresql://u:secreto@host/db", connect=connect, retry_errors=(Lost,)), log, conns, state
+    kw = {"clock": clock} if clock else {}
+    return PostgresDatabase("postgresql://u:secreto@host/db", connect=connect, retry_errors=(Lost,), **kw), log, conns, state
 
 
 def test_crea_esquema_con_bytea_y_traduce_marcadores():
@@ -102,3 +103,16 @@ def test_reset_borra_en_orden_de_claves_foraneas():
 
 def test_redact_oculta_la_contrasena():
     assert "secreto" not in redact("postgresql://u:secreto@ep-x.neon.tech/neondb?sslmode=require")
+
+
+def test_renueva_la_conexion_si_estuvo_inactiva():
+    # Neon suspende la base a los 5 min; una conexión vieja puede quedar colgada sin dar error.
+    now = [0.0]
+    db, _, conns, _ = make(clock=lambda: now[0])
+    db.query("SELECT 1")
+    now[0] += 100
+    db.query("SELECT 1")
+    assert len(conns) == 1                      # poco tiempo inactiva: se reutiliza
+    now[0] += 300
+    assert db.query("SELECT 1") == [{"ok": 1}]
+    assert len(conns) == 2 and conns[0].closed  # inactiva > 4 min: se renueva antes de usarla
