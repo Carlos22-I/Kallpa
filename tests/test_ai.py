@@ -202,3 +202,25 @@ def test_consistencia_por_palabras(local, texto, esperado):
 def test_catalogo_marca_bebidas_azucaradas():
     by_id = CATALOG.by_id()
     assert by_id["gaseosa"].sugary and not by_id["infusion"].sugary and not by_id["pollo"].sugary
+
+
+# --- Quechua: sufijos combinados, chanka y falsos positivos en castellano ---
+@pytest.mark.parametrize("texto,esperado", [
+    ("iskay cuchara yawarwan papata mikurqan, naranjatapas", {"sangrecita", "papa", "naranja"}),   # chanka
+    ("wallpa aychata kinwatawan mikhun", {"pollo", "quinua"}),        # 'wallpa aycha' es pollo, no carne de res
+    ("lawata ukyarqan, matitapas", {"infusion"}),
+    ("papachakunata quwitapas", {"papa", "cuy"}),
+])
+def test_quechua_con_sufijos(local, texto, esperado):
+    assert ids(local.analyze(texto, None, None, FOODS)) == esperado
+
+
+@pytest.mark.parametrize("texto,no_debe", [("le doy teta y pure de papa", "infusion"),
+                                           ("le resta hierro el arroz", "carne_res")])
+def test_sufijos_no_dan_falsos_positivos_en_castellano(local, texto, no_debe):
+    assert no_debe not in ids(local.analyze(texto, None, None, FOODS))
+
+
+def test_detecta_quechua_chanka(local):
+    assert local.analyze("wawayqa quwita mikun", None, None, FOODS).language == "qu"
+    assert local.analyze("comió cuy con papa", None, None, FOODS).language == "es"
