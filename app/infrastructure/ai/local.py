@@ -27,10 +27,19 @@ SOUP_WORDS = ("sopa", "caldo", "chupe", "lawa", "lagua", "yaku", "aguadito", "su
               "menestron")
 THICK_WORDS = ("segundo", "pure", "papilla", "aplastado", "espeso", "picado", "tortilla", "guiso", "saltado",
                "mazamorra", "estofado", "a la brasa", "frito", "asado", "tallarin", "con arroz", "arroz con")
-QUECHUA = ("yawar", "wallpa", "aycha", "kinwa", "hawas", "runtu", "challwa", "quwi", "mikhun", "mikhurqan", "huk", "iskay")
+# Palabras que delatan quechua. En Abancay se habla sobre todo chanka (mikun), pero también se escribe
+# a la manera cusqueña (mikhun): se aceptan las dos.
+QUECHUA = ("yawar", "wallpa", "aycha", "kinwa", "hawas", "runtu", "challwa", "quwi", "mikhun", "mikhurqan",
+           "mikun", "mikurqa", "mikuy", "huk", "iskay", "kimsa", "wawa", "kunan", "manam", "ukyar", "yanusqa",
+           "hampi", "allin")
+# Sufijos quechua que pueden ir pegados a un alimento, en este orden: diminutivo, plural, caso, posesivo
+# y enclíticos ("naranjatapas" = "también la naranja"; "wallpachakunata"). Solo para palabras de 4+ letras:
+# en las cortas daría falsos positivos en castellano ("teta" no es té; "resta" no es carne de res).
+QU_SUFFIXES = r"(?:cha)?(?:kuna)?(?:ta|wan|pi|manta|man|pa)?(?:y|n|yki)?(?:pas|lla|qa|mi|m|si|taq|wan)?"
 STOP = set("de la el los las y en a un una que se por con del al es hay mi su lo le para no muy "
            "cuando como cual cuales donde quien cuanto cuanta cuantos cuantas "   # palabras de pregunta
-           "quiero puedo debo tengo hago hacer esta estoy".split())              # verbos que no dicen el tema
+           "quiero puedo debo tengo hago hacer esta estoy "                      # verbos que no dicen el tema
+           "ima imata imataq imaynata chay kay mana manam manachu ari icha".split())   # quechua: preguntas, negación
 
 
 def _starts_word(text: str, words: tuple[str, ...]) -> bool:
@@ -56,7 +65,8 @@ class LocalPlateAnalyzer(PlateAnalyzer):
         found: dict[str, DetectedFood] = {}
         taken = [False] * len(text)
         for s, f in syn:
-            for m in re.finditer(r"(?<![a-z])" + re.escape(s) + r"(?:e?s)?(?:wan|ta|pi|cha|kuna|manta|lla)?(?![a-z])", text):
+            tail = r"(?:e?s)?" + (QU_SUFFIXES if len(s) >= 4 else "")
+            for m in re.finditer(r"(?<![a-z])" + re.escape(s) + tail + r"(?![a-z])", text):
                 if any(taken[m.start():m.end()]) or f.id in found:
                     continue
                 for i in range(m.start(), m.end()):
@@ -67,7 +77,7 @@ class LocalPlateAnalyzer(PlateAnalyzer):
         words = [w for w in re.findall(r"[a-z]+", text) if w not in STOP]
         coverage = min(1.0, len(found) * 2.5 / max(1, len(words)))
         conf = round(min(0.85, 0.45 + 0.4 * coverage), 2) if found else 0.25
-        q_hits = sum(1 for q in QUECHUA if q in text)
+        q_hits = sum(1 for q in QUECHUA if re.search(r"(?<![a-z])" + q, text))
         return PlateAnalysis(tuple(found.values()), conf, True, consistency=consistency, provider=self.name,
                              language="qu" if q_hits >= 2 else ("mixto" if q_hits else "es"),
                              note="" if found else "No reconocimos alimentos; prueba escribiendo, por ejemplo: 'puré con 2 cucharadas de hígado'.")
@@ -101,7 +111,14 @@ QUERY_SYNONYMS = {"app": "kallp", "aplic": "kallp", "funci": "usar", "uso": "usa
                   "chisp": "micro", "pecho": "lacta", "seno": "lacta", "sinto": "senal",
                   # cómo hablan las familias (E4-3): "caquita", "betarraga", "la posta", "le bajan"
                   "caqui": "hece", "popo": "hece", "betar": "beter", "posta": "estab", "bajan": "resta",
-                  "exame": "dosaj", "anali": "dosaj"}
+                  "exame": "dosaj", "anali": "dosaj",
+                  # quechua (chanka y cusqueño): la base de conocimiento está en castellano
+                  "mikhu": "alime", "mikun": "alime", "mikuy": "alime", "mikur": "alime", "hampi": "suple",
+                  "munan": "quier", "yana": "oscur", "yanay": "oscur", "yanaa": "oscur", "isma": "hece",
+                  "ismun": "hece", "ismay": "hece", "wiksa": "estom", "nanay": "dolor", "nanan": "dolor",
+                  "unquy": "enfer", "unqun": "enfer", "unqus": "enfer", "lawa": "sopa", "lawat": "sopa", "kinwa": "quinu",
+                  "hawas": "haba", "aycha": "carne", "wallp": "pollo", "chall": "pesca", "runtu": "huevo",
+                  "nunu": "lacta", "nunuy": "lacta"}                       # ñuñu: norm() ya quita la tilde
 # Frases de la pregunta → raíz que deben sumar ("¿cómo sé si tiene anemia?" busca las señales).
 PHRASE_SYNONYMS = {"como se si": "senal", "como saber": "senal", "mas hierro": "ricos",
                    "examen de la sangre": "dosaj", "examen de sangre": "dosaj"}
