@@ -73,34 +73,38 @@ try {
   await shot("05-ingreso-panel.png");
   await ev(`(() => { document.getElementById("login-token").value = ${JSON.stringify(TOKEN)};
     document.getElementById("login-form").requestSubmit(); })()`);
-  await waitFor(`document.querySelectorAll("#ninos .item").length > 0`, 30000, "lista de niños");
+  await waitFor(`document.querySelectorAll("#ninos .kid").length > 0`, 30000, "lista de niños");
+  await sleep(600);
+  await shot("02-panel-salud.png");
+
+  // Pestaña de la ruta: el mapa se crea al abrirla.
+  await ev(`document.querySelector('#tabs [data-tab="ruta"]').click()`);
   await waitFor(tilesReady, 30000, "mosaicos del mapa");
   const tiles403 = await ev(`[...document.querySelectorAll(".leaflet-tile")].filter((i) => i.naturalWidth === 0).length`);
   await ev(`document.getElementById("ruta").click()`);
   await sleep(2500);
   await waitFor(tilesReady, 20000, "mosaicos tras la ruta");
   await sleep(800);
-  await shot("02-panel-salud.png");
+  await shot("06-ruta-visitas.png");
+  await ev(`document.querySelector('#tabs [data-tab="priorizados"]').click()`);
 
-  // Dosaje: primer niño de Tamburco de 6 a 23 meses (o el primero de Tamburco), Hb 11.9.
-  const kid = await ev(`(() => {
-    const items = [...document.querySelectorAll("#ninos .item")].filter((it) => it.querySelector(".head").textContent.includes("Tamburco"));
-    const it = items[0] || document.querySelector("#ninos .item");
-    it.scrollIntoView({ block: "start" });
-    const d = it.querySelector("details.hb"); d.open = true;
-    d.querySelector('[data-h="hb_valor"]').value = "11.9";
-    d.querySelector("[data-suggest]").click();
-    return it.dataset.id; })()`);
-  await waitFor(`document.querySelector('.item[data-id="${kid}"] .hb-res [data-confirm]')`, 15000, "clasificación sugerida");
-  await ev(`(() => { const it = document.querySelector('.item[data-id="${kid}"]');
-    it.querySelector(".hb-res details").open = true;
-    const n = it.querySelector('[data-c="profesional"]'); if (n) n.value = "Enfermera de turno (demo)";
-    window.scrollTo(0, it.getBoundingClientRect().top + scrollY - 20); })()`);
-  await viewport(1440, 1800);
-  await ev(`(() => { const l = document.getElementById("ninos"); l.style.maxHeight = "none"; l.style.overflow = "visible";
-    document.querySelector('.item[data-id="${kid}"]').scrollIntoView({ block: "start" }); })()`);
-  await sleep(800);
-  await shot("04-clasificacion-hb.png", `.item[data-id="${kid}"]`);
+  // Ficha del niño: primer niño de Tamburco (o el primero de la lista).
+  await ev(`(() => { const k = [...document.querySelectorAll("#ninos .kid")];
+    (k.find((b) => b.textContent.includes("Tamburco")) || k[0]).click(); })()`);
+  await waitFor(`document.querySelector("#f-evolucion .stats")`, 15000, "evolución del niño");
+  await sleep(600);
+  await shot("07-ficha-evolucion.png", "#ficha");
+
+  // Dosaje en la misma ficha: Hb 11.9.
+  await ev(`(() => { document.querySelector('#f-tabs [data-tab="dosaje"]').click();
+    document.querySelector('#f-dosaje [data-h="hb_valor"]').value = "11.9";
+    document.querySelector("#f-dosaje [data-suggest]").click(); })()`);
+  await waitFor(`document.querySelector("#f-dosaje .hb-res [data-confirm]")`, 15000, "clasificación sugerida");
+  await ev(`(() => { document.querySelector("#f-dosaje .hb-res details").open = true;
+    const n = document.querySelector('#f-dosaje [data-c="profesional"]'); if (n) n.value = "Enfermera de turno (demo)"; })()`);
+  await sleep(600);
+  await shot("04-clasificacion-hb.png", "#ficha");
+  await ev(`document.getElementById("ficha").close()`);
 
   // ---------- App familiar (móvil) ----------
   await viewport(412, 915, true);

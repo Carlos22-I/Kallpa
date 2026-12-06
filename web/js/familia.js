@@ -13,7 +13,7 @@
   if (limiteEdad.getMonth() !== hoy.getMonth()) limiteEdad.setDate(0);
   limiteEdad.setDate(limiteEdad.getDate() + 1);
   $("n-nac").min = isoLocal(limiteEdad);
-  let code = null, file = null, data = null;
+  let code = null, file = null, data = null, tabsReady = false;
   try { code = localStorage.getItem("kallpa_codigo"); } catch (_) { }
   const qs = new URLSearchParams(location.search).get("codigo");
   if (qs) code = qs.toUpperCase();
@@ -73,6 +73,7 @@
       try { localStorage.setItem("kallpa_codigo", c); } catch (_) { }
       $("v-login").hidden = true; $("v-app").hidden = false; $("salir").hidden = false;
       render();
+      if (!tabsReady) { Kallpa.tabs($("tabs"), { hash: true }); tabsReady = true; }
     } catch (err) { toast(err.message); }
   }
 

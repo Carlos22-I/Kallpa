@@ -62,6 +62,7 @@ const Kallpa = (() => {
     }
     onClick(cb) { this.map.on("click", (e) => cb(e.latlng.lat, e.latlng.lng)); }
     focus(lat, lng) { this.map.setView([lat, lng], 17); }
+    resize() { this.map.invalidateSize(); }
   }
 
   /* Respaldo: mapa esquemático en SVG cuando no hay acceso a los mosaicos (sin internet). */
@@ -116,6 +117,7 @@ const Kallpa = (() => {
     pin(lat, lng) { this.items = this.items.filter((s) => !s.startsWith("<g id=pin")); const [x, y] = this.proj(lat, lng); this.items.push(`<g id=pin><path d="M${x} ${y} l-7 -16 a8 8 0 1 1 14 0 z" fill="#c4552d" stroke="#fff"/></g>`); this.render(); }
     onClick(cb) { this.cb = cb; }
     focus() { }
+    resize() { this.render(); }
   }
 
   function createMap(el, center, zones) {
@@ -124,5 +126,36 @@ const Kallpa = (() => {
   }
 
 
-  return { api, toast, esc, edadTexto, createMap, HB_COLOR };
+  /* Pestañas accesibles (role=tab / tabpanel, flechas del teclado). Con hash: true la pestaña queda en la URL,
+     así "atrás" del navegador vuelve a la anterior y se puede compartir un enlace a una sección. */
+  function tabs(bar, { hash = false, onShow } = {}) {
+    const btns = [...bar.querySelectorAll("[role=tab]")];
+    let current = null;
+    const show = (name, focus = false) => {
+      const sel = btns.find((b) => b.dataset.tab === name) || btns[0];
+      btns.forEach((b) => {
+        const on = b === sel;
+        b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1;
+        document.getElementById(b.getAttribute("aria-controls")).hidden = !on;
+      });
+      if (focus) sel.focus();
+      if (current !== sel.dataset.tab) { current = sel.dataset.tab; if (onShow) onShow(current); }
+    };
+    const go = (name, focus) => {
+      if (hash && location.hash.slice(1) !== name) history.pushState(null, "", `#${name}`);
+      show(name, focus);
+    };
+    bar.addEventListener("click", (e) => { const b = e.target.closest("[role=tab]"); if (b) go(b.dataset.tab); });
+    bar.addEventListener("keydown", (e) => {
+      const i = btns.indexOf(document.activeElement); if (i < 0) return;
+      const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: btns.length - 1 }[e.key];
+      if (j === undefined) return;
+      e.preventDefault(); go(btns[(j + btns.length) % btns.length].dataset.tab, true);
+    });
+    if (hash) window.addEventListener("popstate", () => show(location.hash.slice(1)));
+    show(hash ? location.hash.slice(1) : btns[0].dataset.tab);
+    return { show: go, get current() { return current; } };
+  }
+
+  return { api, toast, esc, edadTexto, createMap, tabs, HB_COLOR };
 })();
