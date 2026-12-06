@@ -8,11 +8,16 @@ Detalles importantes para servicios gestionados con "scale to zero" (Neon):
   Si una consulta falla por conexión perdida (fuera de una transacción),
   se reconecta y se reintenta UNA vez.
 - Tras cualquier error se hace rollback para no dejar la sesión "abortada".
+- Una conexión cortada en silencio (sin error) puede dejar una consulta colgada y, con ella,
+  a todo el servidor esperando el candado; Render lo reinicia (502 por minutos). Por eso:
+  se reconecta antes de usar una conexión inactiva más de ``max_idle_s`` (Neon suspende a
+  los 5 min) y los keepalives TCP hacen fallar en segundos una conexión muerta.
 """
 from __future__ import annotations
 
 import logging
 import threading
+import time
 from contextlib import contextmanager
 from typing import Any, Callable
 from urllib.parse import urlsplit
@@ -30,7 +35,9 @@ def _default_connect(url: str) -> tuple[Callable[[], Any], tuple[type[BaseExcept
         raise RuntimeError("Falta el driver de PostgreSQL: pip install 'psycopg[binary]'") from e
 
     def connect():
-        return psycopg.connect(url, row_factory=dict_row, connect_timeout=15)
+        # Opciones del socket (no de la sesión): sirven también con el pooler de Neon.
+        return psycopg.connect(url, row_factory=dict_row, connect_timeout=15, keepalives=1, keepalives_idle=30,
+                               keepalives_interval=10, keepalives_count=3, tcp_user_timeout=20000)
 
     return connect, (psycopg.OperationalError, psycopg.InterfaceError)
 
@@ -48,7 +55,8 @@ class PostgresDatabase:
     kind = "postgres"
 
     def __init__(self, url: str, connect: Callable[[], Any] | None = None,
-                 retry_errors: tuple[type[BaseException], ...] | None = None):
+                 retry_errors: tuple[type[BaseException], ...] | None = None,
+                 max_idle_s: float = 240, clock: Callable[[], float] = time.monotonic):
         if connect is None:
             connect, default_errors = _default_connect(url)
             retry_errors = retry_errors or default_errors
@@ -57,6 +65,9 @@ class PostgresDatabase:
         self.url = url
         self.lock = threading.RLock()
         self._batch_depth = 0
+        self._max_idle_s = max_idle_s
+        self._clock = clock
+        self._last_used = clock()
         self.conn = self._connect()
         with self.transaction():
             for st in schema_statements("BYTEA"):
@@ -109,6 +120,10 @@ class PostgresDatabase:
 
     def _run(self, sql: str, params: tuple, fetch: bool):
         with self.lock:
+            if not self._batch_depth and self._clock() - self._last_used > self._max_idle_s:
+                log.info("Conexión inactiva por más de %.0f s; se renueva antes de usarla", self._max_idle_s)
+                self._reconnect()
+            self._last_used = self._clock()
             for attempt in (1, 2):
                 try:
                     result = self._cursor_exec(sql, params, fetch)
