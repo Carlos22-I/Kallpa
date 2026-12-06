@@ -10,36 +10,36 @@
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="/"><div class="logo">K</div><div><h1>Kallpa</h1><small>Wawanchikpa kallpan · La fuerza de nuestros niños</small></div></a>
-  <nav><a href="#" id="salir" hidden>Cambiar código</a><a href="/panel" class="solo-pc">Personal de salud</a></nav>
+  <a class="brand" href="/"><div class="logo">K</div><div><h1>Kallpa</h1><small data-i18n="brand.sub">Wawanchikpa kallpan · La fuerza de nuestros niños</small></div></a>
+  <nav><a href="#" id="idioma" lang="qu" data-i18n="lang.btn" data-i18n-aria="lang.aria" aria-label="Ver en quechua (runasimi)" hidden>Runasimi</a><a href="#" id="salir" data-i18n="nav.salir" hidden>Cambiar código</a><a href="/panel" class="solo-pc">Personal de salud</a></nav>
 </header>
 
 <main>
   <!-- Ingreso -->
   <section id="v-login" class="login">
     <div class="hero" style="display:block">
-      <h2>Prevengamos la anemia juntos</h2>
-      <p>En Apurímac, más de la mitad de los niños de 6 a 35 meses tiene anemia. Con una foto del plato, Kallpa calcula cuánto hierro come tu niño, te recuerda su suplemento y te sugiere recetas con alimentos de la zona. <b>Para niñas y niños menores de 5 años.</b></p>
+      <h2 data-i18n="login.h">Prevengamos la anemia juntos</h2>
+      <p data-i18n="login.p">En Apurímac, más de la mitad de los niños de 6 a 35 meses tiene anemia. Con una foto del plato, Kallpa calcula cuánto hierro come tu niño, te recuerda su suplemento y te sugiere recetas con alimentos de la zona. <b>Para niñas y niños menores de 5 años.</b></p>
     </div>
     <div class="card">
-      <div class="tabs"><button class="btn" id="t-codigo">Tengo código</button><button class="btn sec" id="t-nuevo">Registrarme</button></div>
+      <div class="tabs"><button class="btn" id="t-codigo" data-i18n="login.tengo">Tengo código</button><button class="btn sec" id="t-nuevo" data-i18n="login.nuevo">Registrarme</button></div>
       <form id="f-codigo">
-        <label for="codigo">Código familiar (te lo da el establecimiento de salud)</label>
+        <label for="codigo" data-i18n="login.codigo">Código familiar (te lo da el establecimiento de salud)</label>
         <input type="text" id="codigo" placeholder="K-XXXXX" autocomplete="off" style="text-transform:uppercase">
-        <div style="margin-top:12px"><button class="btn block">Ingresar</button></div>
+        <div style="margin-top:12px"><button class="btn block" data-i18n="login.entrar">Ingresar</button></div>
         <p class="muted" id="demo-hint"></p>
       </form>
       <form id="f-nuevo" hidden>
         <div class="formgrid">
-          <div><label for="n-alias">Alias del niño/a</label><input type="text" id="n-alias" maxlength="30" placeholder="Ej.: Killa"></div>
-          <div><label for="n-nac">Fecha de nacimiento (menor de 5 años)</label><input type="date" id="n-nac"></div>
-          <div><label for="n-sector">Sector</label><select id="n-sector"></select></div>
-          <div><label for="n-cuid">Tu alias</label><input type="text" id="n-cuid" maxlength="30" placeholder="Ej.: mamá de Killa"></div>
+          <div><label for="n-alias" data-i18n="reg.alias">Alias del niño/a</label><input type="text" id="n-alias" maxlength="30" placeholder="Ej.: Killa"></div>
+          <div><label for="n-nac" data-i18n="reg.nac">Fecha de nacimiento (menor de 5 años)</label><input type="date" id="n-nac"></div>
+          <div><label for="n-sector" data-i18n="reg.sector">Sector</label><select id="n-sector"></select></div>
+          <div><label for="n-cuid" data-i18n="reg.cuid">Tu alias</label><input type="text" id="n-cuid" maxlength="30" data-i18n-ph="reg.cuid.ph" placeholder="Ej.: mamá de Killa"></div>
         </div>
         <label style="font-weight:400;display:flex;gap:8px;align-items:flex-start;margin-top:12px">
-          <input type="checkbox" id="n-ok"> <span class="muted">Acepto que Kallpa guarde las comidas y registros del suplemento de mi niño para que el establecimiento de salud me acompañe. No se pide DNI ni nombre completo. Puedo pedir que se borren mis datos.</span>
+          <input type="checkbox" id="n-ok"> <span class="muted" data-i18n="reg.ok">Acepto que Kallpa guarde las comidas y registros del suplemento de mi niño para que el establecimiento de salud me acompañe. No se pide DNI ni nombre completo. Puedo pedir que se borren mis datos.</span>
         </label>
-        <div style="margin-top:12px"><button class="btn block">Crear mi código</button></div>
+        <div style="margin-top:12px"><button class="btn block" data-i18n="reg.crear">Crear mi código</button></div>
       </form>
     </div>
   </section>
@@ -48,78 +48,78 @@
   <section id="v-app" hidden>
     <div class="kid-strip" id="kpis"></div>
 
-    <nav class="app-nav" role="tablist" aria-label="Secciones" id="tabs">
-      <button role="tab" data-tab="foto" aria-controls="p-foto"><span class="ico" aria-hidden="true">📷</span><span>Foto del plato</span></button>
-      <button role="tab" data-tab="suplemento" aria-controls="p-suplemento"><span class="ico" aria-hidden="true">💊</span><span>Suplemento</span></button>
-      <button role="tab" data-tab="nino" aria-controls="p-nino"><span class="ico" aria-hidden="true">👶</span><span>Mi niño/a</span></button>
-      <button role="tab" data-tab="recetas" aria-controls="p-recetas"><span class="ico" aria-hidden="true">🍲</span><span>Recetas</span></button>
-      <button role="tab" data-tab="preguntar" aria-controls="p-preguntar"><span class="ico" aria-hidden="true">💬</span><span>Preguntar</span></button>
+    <nav class="app-nav" role="tablist" aria-label="Secciones" data-i18n-aria="tabs.aria" id="tabs">
+      <button role="tab" data-tab="foto" aria-controls="p-foto"><span class="ico" aria-hidden="true">📷</span><span data-i18n="tab.foto">Foto del plato</span></button>
+      <button role="tab" data-tab="suplemento" aria-controls="p-suplemento"><span class="ico" aria-hidden="true">💊</span><span data-i18n="tab.suplemento">Suplemento</span></button>
+      <button role="tab" data-tab="nino" aria-controls="p-nino"><span class="ico" aria-hidden="true">👶</span><span data-i18n="tab.nino">Mi niño/a</span></button>
+      <button role="tab" data-tab="recetas" aria-controls="p-recetas"><span class="ico" aria-hidden="true">🍲</span><span data-i18n="tab.recetas">Recetas</span></button>
+      <button role="tab" data-tab="preguntar" aria-controls="p-preguntar"><span class="ico" aria-hidden="true">💬</span><span data-i18n="tab.preguntar">Preguntar</span></button>
     </nav>
 
     <section class="pane" role="tabpanel" id="p-foto">
       <form id="f-comida">
-        <button type="button" class="camera" id="drop" aria-label="Tomar foto del plato con la cámara">
+        <button type="button" class="camera" id="drop" aria-label="Tomar foto del plato con la cámara" data-i18n-aria="foto.btn">
           <span class="cam-ico" aria-hidden="true">📷</span>
-          <b id="drop-txt">Tomar foto del plato</b>
-          <small id="drop-sub">Solo el plato, sin personas. La IA calcula cuánto hierro tiene.</small>
+          <b id="drop-txt" data-i18n="foto.btn">Tomar foto del plato</b>
+          <small id="drop-sub" data-i18n="foto.sub">Solo el plato, sin personas. La IA calcula cuánto hierro tiene.</small>
           <img id="preview" alt="Foto del plato elegida" hidden>
         </button>
         <input type="file" id="foto" accept="image/*" capture="environment" hidden>
         <input type="file" id="foto-galeria" accept="image/*" hidden>
         <div class="alt-btns">
-          <button type="button" class="btn sec" id="galeria">🖼️ Elegir de la galería</button>
-          <button type="button" class="btn sec" id="escribir">✍️ Escribir la comida</button>
+          <button type="button" class="btn sec" id="galeria" data-i18n="foto.galeria">🖼️ Elegir de la galería</button>
+          <button type="button" class="btn sec" id="escribir" data-i18n="foto.escribir">✍️ Escribir la comida</button>
         </div>
         <div id="desc-box" hidden>
-          <label for="desc">¿Qué comió? <span class="muted">(español o quechua)</span></label>
-          <textarea id="desc" maxlength="600" placeholder="Ej.: puré de papa con 2 cucharadas de hígado y jugo de naranja / huk tortilla runtu yawarwan"></textarea>
+          <label for="desc" data-i18n="foto.que">¿Qué comió? <span class="muted">(español o quechua)</span></label>
+          <textarea id="desc" maxlength="600" data-i18n-ph="foto.desc.ph" placeholder="Ej.: puré de papa con 2 cucharadas de hígado y jugo de naranja / huk tortilla runtu yawarwan"></textarea>
         </div>
-        <button class="btn block btn-xl" id="b-comida" hidden>🔍 Calcular hierro</button>
+        <button class="btn block btn-xl" id="b-comida" data-i18n="foto.calcular" hidden>🔍 Calcular hierro</button>
       </form>
       <div id="r-comida" aria-live="polite"></div>
     </section>
 
     <section class="pane" role="tabpanel" id="p-suplemento" hidden>
-      <h2 class="pane-h">💊 ¿Le diste hoy su suplemento de hierro?</h2>
+      <h2 class="pane-h" data-i18n="sup.h">💊 ¿Le diste hoy su suplemento de hierro?</h2>
       <div id="sup-hoy" class="sup-hoy"></div>
       <div class="big-choice">
-        <button class="btn btn-xl yes" id="sup-si">✅ Sí, le di</button>
-        <button class="btn btn-xl no" id="sup-no">❌ No le di</button>
+        <button class="btn btn-xl yes" id="sup-si" data-i18n="sup.si">✅ Sí, le di</button>
+        <button class="btn btn-xl no" id="sup-no" data-i18n="sup.no">❌ No le di</button>
       </div>
-      <label for="sup-nota">¿Alguna molestia o motivo? <span class="muted">(opcional)</span></label>
-      <input type="text" id="sup-nota" maxlength="200" placeholder="Ej.: se le acabó, vomitó, estreñimiento, no quiere">
+      <label for="sup-nota" data-i18n="sup.nota">¿Alguna molestia o motivo? <span class="muted">(opcional)</span></label>
+      <input type="text" id="sup-nota" maxlength="200" data-i18n-ph="sup.nota.ph" placeholder="Ej.: se le acabó, vomitó, estreñimiento, no quiere">
       <p class="muted" id="esquema"></p>
       <p class="muted">Kallpa no indica dosis: sigue solo lo que te indicó el establecimiento de salud.</p>
     </section>
 
     <section class="pane" role="tabpanel" id="p-nino" hidden>
       <div id="resumen"></div>
-      <h2 class="pane-h">📅 Últimos 7 días</h2>
+      <h2 class="pane-h" data-i18n="semana.h">📅 Últimos 7 días</h2>
       <div class="week" id="week"></div>
-      <p class="muted">Barras: hierro de las comidas (mg). 💊 = suplemento dado.</p>
-      <details class="info danger-zone"><summary>🗑️ Eliminar mis datos</summary>
-        <p class="muted">Se borran tu niño o niña, sus comidas, las fotos, el registro del suplemento y los dosajes de hemoglobina. <b>No se puede deshacer.</b> El establecimiento de salud dejará de ver este registro.</p>
+      <p class="muted" data-i18n="semana.leyenda">Barras: hierro de las comidas (mg). 💊 = suplemento dado.</p>
+      <details class="info danger-zone"><summary data-i18n="borrar.h">🗑️ Eliminar mis datos</summary>
+        <p class="muted" data-i18n="borrar.p">Se borran tu niño o niña, sus comidas, las fotos, el registro del suplemento y los dosajes de hemoglobina. <b>No se puede deshacer.</b> El establecimiento de salud dejará de ver este registro.</p>
         <form id="f-borrar">
-          <label for="borrar-codigo">Para confirmar, escribe tu código familiar</label>
+          <label for="borrar-codigo" data-i18n="borrar.label">Para confirmar, escribe tu código familiar</label>
           <input type="text" id="borrar-codigo" autocomplete="off" placeholder="K-XXXXX" style="text-transform:uppercase">
-          <div style="margin-top:8px"><button class="btn danger">Eliminar mis datos</button></div>
+          <div style="margin-top:8px"><button class="btn danger" data-i18n="borrar.btn">Eliminar mis datos</button></div>
         </form>
       </details>
     </section>
 
     <section class="pane" role="tabpanel" id="p-recetas" hidden>
-      <h2 class="pane-h">🍲 Recetas para completar el hierro de hoy</h2>
+      <h2 class="pane-h" data-i18n="recetas.h">🍲 Recetas para completar el hierro de hoy</h2>
       <div class="list" id="recetas" style="max-height:none"></div>
     </section>
 
     <section class="pane" role="tabpanel" id="p-preguntar" hidden>
-      <h2 class="pane-h">💬 Pregúntale a Kallpa</h2>
-      <div class="chat" id="chat"><div class="msg bot">Allillanchu! Pregúntame qué alimentos tienen más hierro, qué hacer si tu niño no quiere el suplemento o cómo preparar sangrecita. Puedes escribir en quechua.</div></div>
-      <form id="f-chat" class="chat-form"><input type="text" id="preg" placeholder="Escribe tu pregunta…" maxlength="500" aria-label="Tu pregunta"><button class="btn">Enviar</button></form>
+      <h2 class="pane-h" data-i18n="chat.h">💬 Pregúntale a Kallpa</h2>
+      <div class="chat" id="chat"><div class="msg bot" data-i18n="chat.hola">Allillanchu! Pregúntame qué alimentos tienen más hierro, qué hacer si tu niño no quiere el suplemento o cómo preparar sangrecita. Puedes escribir en quechua.</div></div>
+      <form id="f-chat" class="chat-form"><input type="text" id="preg" placeholder="Escribe tu pregunta…" maxlength="500" aria-label="Tu pregunta" data-i18n-ph="chat.ph" data-i18n-aria="chat.aria"><button class="btn" data-i18n="chat.enviar">Enviar</button></form>
       <div class="sugeridas" id="sugeridas">
-        <button type="button" class="chip">¿Qué alimentos tienen más hierro?</button>
-        <button type="button" class="chip">¿El té quita el hierro?</button>
-        <button type="button" class="chip">No quiere el suplemento, ¿qué hago?</button>
+        <button type="button" class="chip" data-i18n="chat.q1">¿Qué alimentos tienen más hierro?</button>
+        <button type="button" class="chip" data-i18n="chat.q2">¿El té quita el hierro?</button>
+        <button type="button" class="chip" data-i18n="chat.q3">No quiere el suplemento, ¿qué hago?</button>
       </div>
       <details class="info" style="margin-top:14px"><summary>🤝 Uso responsable de la IA</summary>
         <ul class="muted" style="padding-left:18px;margin:6px 0 0">
@@ -131,15 +131,16 @@
   </section>
 </main>
 <dialog id="d-codigo" class="code-dialog" aria-labelledby="d-codigo-t">
-  <h2 id="d-codigo-t">✅ Registro listo</h2>
-  <p>Este es el <b>código familiar</b> de <b id="d-alias"></b>. Lo necesitas para entrar desde otro celular y para que el establecimiento de salud te encuentre.</p>
+  <h2 id="d-codigo-t" data-i18n="cod.h">✅ Registro listo</h2>
+  <p data-i18n="cod.p">Este es el <b>código familiar</b> de <b id="d-alias"></b>. Lo necesitas para entrar desde otro celular y para que el establecimiento de salud te encuentre.</p>
   <div class="code-big" id="d-code" aria-live="polite"></div>
-  <div class="row" style="justify-content:center"><button type="button" class="btn sec" id="d-copiar">📋 Copiar código</button></div>
-  <p class="muted">Anótalo también en el carné de control (CRED) de tu niño o niña.</p>
-  <label class="row" style="font-weight:400"><input type="checkbox" id="d-ok"> Ya anoté o copié mi código</label>
-  <button type="button" class="btn block" id="d-seguir" disabled>Continuar</button>
+  <div class="row" style="justify-content:center"><button type="button" class="btn sec" id="d-copiar" data-i18n="cod.copiar">📋 Copiar código</button></div>
+  <p class="muted" data-i18n="cod.carne">Anótalo también en el carné de control (CRED) de tu niño o niña.</p>
+  <label class="row" style="font-weight:400"><input type="checkbox" id="d-ok"> <span data-i18n="cod.ok">Ya anoté o copié mi código</span></label>
+  <button type="button" class="btn block" id="d-seguir" data-i18n="cod.seguir" disabled>Continuar</button>
 </dialog>
 <footer>Kallpa · Proyecto estudiantil para SLAY HACKS 2026 · Datos de demostración simulados · Valores nutricionales referenciales</footer>
+<script src="/static/js/i18n.js"></script>
 <script src="/static/js/common.js"></script>
 <script src="/static/js/familia.js"></script>
 </body>

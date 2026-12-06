@@ -11,6 +11,7 @@ from flask import Blueprint, current_app, jsonify, request
 
 from ..application.use_cases import UNSET, NotFound, ValidationError
 from ..container import Container
+from . import runasimi
 from .sesion import PanelSessions
 from .serializers import HB_ES, child_admin, child_public, hb_classification_dto, hb_reading_dto, meal_dto, route_dto
 
@@ -189,11 +190,13 @@ def register():
 @errors
 def summary(code):
     s = c().family_summary.execute(code)
+    lang = request.args.get("idioma")
+    recipes = [runasimi.recipe(r) for r in s["recetas"]] if runasimi.wants_quechua(lang) else s["recetas"]
     return jsonify({
         "nino": child_public(s["nino"]), "edad_meses": s["edad_meses"], "referencia_hierro_mg": s["referencia_hierro_mg"],
-        "hierro_hoy_mg": s["hierro_hoy_mg"], "comidas_hoy": [meal_dto(m) for m in s["comidas_hoy"]],
-        "historial": [meal_dto(m) for m in s["comidas"]], "adherencia_14d": s["adherencia_14d"],
-        "suplemento_hoy": s["suplemento_hoy"], "semana": s["semana"], "recetas": s["recetas"],
+        "hierro_hoy_mg": s["hierro_hoy_mg"], "comidas_hoy": [meal_dto(m, lang) for m in s["comidas_hoy"]],
+        "historial": [meal_dto(m, lang) for m in s["comidas"]], "adherencia_14d": s["adherencia_14d"],
+        "suplemento_hoy": s["suplemento_hoy"], "semana": s["semana"], "recetas": recipes,
         "puntaje_dieta_7d": s["puntaje_dieta_7d"], "control_vencido": s["control_vencido"],
     })
 
@@ -206,7 +209,7 @@ def add_meal(code):
     f = request.files.get("foto")
     photo = f.read() if f and f.filename else None
     meal = c().log_meal.execute(code, request.form.get("descripcion", ""), photo, f.mimetype if photo else None)
-    return jsonify(meal_dto(meal)), 201
+    return jsonify(meal_dto(meal, request.args.get("idioma"))), 201
 
 
 @public.post("/familias/<code>/suplemento")
