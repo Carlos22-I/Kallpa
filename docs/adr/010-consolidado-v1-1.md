@@ -92,7 +92,7 @@ Niño de 10 meses en **Tamburco (2,612 m)**, Hb observada **11.9 g/dL**:
 
 ## 5. Decisión nueva: *referer* solo para los mosaicos del mapa
 - **Problema:** el sitio envía `Referrer-Policy: no-referrer` para no filtrar rutas a terceros. La política de uso de los mosaicos de OpenStreetMap **exige** el *referer*, así que el mapa se llenaba de mosaicos "403 Access blocked".
-- **Decisión:** solo la capa de mosaicos usa `referrerPolicy: "strict-origin-when-cross-origin"` (opción de Leaflet 1.9). OpenStreetMap recibe **solo el origen** (`https://kallpa-i5fn.onrender.com`), nunca la ruta. El resto del sitio sigue con `no-referrer`. Se quita el subdominio `{s}`, que OpenStreetMap ya no recomienda.
+- **Decisión:** solo la capa de mosaicos usa `referrerPolicy: "strict-origin-when-cross-origin"` (opción de Leaflet 1.9). OpenStreetMap recibe **solo el origen** (`https://kallpa-ieq6.onrender.com`), nunca la ruta. El resto del sitio sigue con `no-referrer`. Se quita el subdominio `{s}`, que OpenStreetMap ya no recomienda.
 - **Consecuencia:** se cumple la política de uso de OpenStreetMap sin perder privacidad. Si se pasa a producción con mucho tráfico, habrá que usar un proveedor de mosaicos con contrato o mosaicos propios; el respaldo SVG sin conexión de [ADR-007](007-frontend-sin-build.md) se mantiene.
 
 ---
