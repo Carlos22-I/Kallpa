@@ -81,13 +81,22 @@
   function render() {
     const n = data.nino;
     const pct = data.referencia_hierro_mg ? Math.min(100, Math.round((100 * data.hierro_hoy_mg) / data.referencia_hierro_mg)) : 0;
+    const hb = `<span class="pill hb-${n.estado_hb}">${esc(n.estado_hb_texto)}</span>`;
+    // Franja siempre visible: lo esencial de hoy, y cada dato lleva a su pestaña.
     $("kpis").innerHTML = `
-      <div class="card kpi"><div class="l">Niño/a</div><div class="v">${esc(n.alias)}</div><div class="l">${edadTexto(data.edad_meses)} ·${esc(n.sector)} · <span style="white-space:nowrap">código <b>${esc(n.codigo)}</b></span></div></div>
-      <div class="card kpi"><div class="l">Hierro de las comidas hoy</div><div class="v">${data.hierro_hoy_mg} <small style="font-size:14px">/ ${data.referencia_hierro_mg} mg</small></div>
-        <div class="gauge"><span style="width:${pct}%"></span></div><div class="l">${pct}% de la referencia diaria</div></div>
-      <div class="card kpi"><div class="l">Suplemento (14 días)</div><div class="v">${data.adherencia_14d}%</div><div class="l">${data.suplemento_hoy ? "✅ Hoy ya le diste" : "⏰ Falta registrar hoy"}</div></div>
-      <div class="card kpi"><div class="l">Estado (según el establecimiento)</div><div class="v"><span class="pill hb-${n.estado_hb}" style="font-size:15px">${esc(n.estado_hb_texto)}</span></div>
-        <div class="l">${n.proximo_control ? `Próximo control: ${esc(n.proximo_control)}` : "Sin control programado"} ${data.control_vencido ? "· <b style='color:#b3261e'>vencido</b>" : ""}</div></div>`;
+      <div class="who"><b>${esc(n.alias)}</b><span>${edadTexto(data.edad_meses)}</span></div>
+      <a class="chip-st ${pct >= 100 ? "ok" : ""}" href="#foto">🍽️ <b>${data.hierro_hoy_mg}</b>/${data.referencia_hierro_mg} mg hoy</a>
+      <a class="chip-st ${data.suplemento_hoy ? "ok" : "pend"}" href="#suplemento">💊 ${data.suplemento_hoy ? "Hoy ✅" : "Falta hoy"}</a>`;
+    $("resumen").innerHTML = `<div class="perfil">
+        <div><h2 class="pane-h" style="margin:0">👶 ${esc(n.alias)}</h2><div class="muted">${edadTexto(data.edad_meses)} · ${esc(n.sector)} · código <b>${esc(n.codigo)}</b></div></div>
+        <div>${hb}</div></div>
+      <div class="stats">
+        <div class="stat"><b>${data.hierro_hoy_mg} / ${data.referencia_hierro_mg} mg</b><span>Hierro de las comidas hoy</span><div class="gauge"><span style="width:${pct}%"></span></div></div>
+        <div class="stat ${data.adherencia_14d < 50 ? "bad" : ""}"><b>${data.adherencia_14d}%</b><span>Días con suplemento (14 días)</span></div>
+        <div class="stat ${data.control_vencido ? "bad" : ""}"><b>${n.proximo_control ? esc(n.proximo_control) : "—"}</b><span>${data.control_vencido ? "Control vencido: acude al establecimiento" : "Próximo control"}</span></div>
+      </div>`;
+    $("sup-hoy").innerHTML = data.suplemento_hoy ? '<div class="result">✅ Hoy ya registraste que le diste el suplemento. ¡Bien!</div>'
+      : '<div class="result warn">⏰ Todavía no registras el suplemento de hoy.</div>';
     $("esquema").innerHTML = n.esquema_suplemento ? `Indicación registrada: <b>${esc(n.esquema_suplemento)}</b>` : "El establecimiento aún no registró un esquema. Si te dieron suplemento, igual puedes marcarlo.";
     const max = Math.max(data.referencia_hierro_mg || 7, ...data.semana.map((d) => d.hierro_mg));
     $("week").innerHTML = data.semana.map((d) => {
@@ -117,12 +126,25 @@
   }
 
   /* ---------- comida ---------- */
+  const showSend = () => { $("b-comida").hidden = !file && $("desc-box").hidden; };
+  function setFile(f) {
+    file = f || null;
+    if (!file) return;
+    $("preview").src = URL.createObjectURL(file); $("preview").hidden = false;
+    $("drop").classList.add("has-photo");
+    $("drop-txt").textContent = "📷 Cambiar foto"; $("drop-sub").hidden = true;
+    showSend(); $("b-comida").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  function resetPhoto() {
+    file = null; $("preview").hidden = true; $("drop").classList.remove("has-photo");
+    $("drop-txt").textContent = "Tomar foto del plato"; $("drop-sub").hidden = false;
+    $("desc-box").hidden = true; showSend();
+  }
   $("drop").onclick = () => $("foto").click();
-  $("drop").onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") $("foto").click(); };
-  $("foto").onchange = () => {
-    file = $("foto").files[0] || null;
-    if (file) { $("preview").src = URL.createObjectURL(file); $("preview").hidden = false; $("drop-txt").hidden = true; }
-  };
+  $("galeria").onclick = () => $("foto-galeria").click();
+  $("escribir").onclick = () => { $("desc-box").hidden = false; showSend(); $("desc").focus(); };
+  $("foto").onchange = () => setFile($("foto").files[0]);
+  $("foto-galeria").onchange = () => setFile($("foto-galeria").files[0]);
   async function compress(f) {
     try {
       const bmp = await createImageBitmap(f);
@@ -138,14 +160,15 @@
     const fd = new FormData();
     fd.append("descripcion", $("desc").value);
     if (file) fd.append("foto", await compress(file));
-    $("b-comida").disabled = true; $("b-comida").textContent = "Analizando con IA…";
+    $("b-comida").hidden = false; $("b-comida").disabled = true; $("b-comida").textContent = "⏳ Analizando con IA…";
     try {
       const m = await api(`/api/familias/${code}/comidas`, { method: "POST", body: fd });
       $("r-comida").innerHTML = mealCard(m);
-      $("f-comida").reset(); file = null; $("preview").hidden = true; $("drop-txt").hidden = false;
+      $("f-comida").reset(); resetPhoto();
+      $("r-comida").scrollIntoView({ behavior: "smooth", block: "start" });
       data = await api(`/api/familias/${code}`); render();
     } catch (err) { $("r-comida").innerHTML = `<div class="result err">${esc(err.message)}</div>`; }
-    $("b-comida").disabled = false; $("b-comida").textContent = "Calcular hierro";
+    $("b-comida").disabled = false; $("b-comida").textContent = "🔍 Calcular hierro"; showSend();
   };
 
   /* ---------- suplemento ---------- */
@@ -179,6 +202,12 @@
     } catch (err) { typing.outerHTML = `<div class="msg bot">${esc(err.message)}</div>`; }
     $("preg").disabled = false; send.disabled = false; send.textContent = "Enviar"; $("preg").focus();
     $("chat").scrollTop = $("chat").scrollHeight;
+  };
+
+  // Preguntas sugeridas: un toque y se envía.
+  $("sugeridas").onclick = (e) => {
+    const c = e.target.closest(".chip"); if (!c) return;
+    $("preg").value = c.textContent; $("f-chat").requestSubmit();
   };
 
   /* ---------- eliminar mis datos (ADR-009) ---------- */
