@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from app.infrastructure.ai.local import NO_INFO, SENTENCE_RE, LocalAssistant, split_passage
+from app.infrastructure.ai.local import NO_INFO, SENTENCE_RE, LocalAssistant, norm, split_passage
 
 CTX = (Path(__file__).resolve().parents[1] / "data" / "conocimiento.md").read_text(encoding="utf-8")
 PASSAGES = [p.strip() for p in CTX.split("\n\n") if p.strip()]
@@ -124,3 +124,12 @@ def test_la_evaluacion_marca_incorrecta_una_respuesta_con_dosis():
 
     assert is_correct("Lo indica el establecimiento de salud.", ["establecimiento"])
     assert not is_correct("Dale 15 gotas; lo indica el establecimiento.", ["establecimiento"])
+
+
+@pytest.mark.parametrize("question,must", [
+    ("hierro hampita mana munanchu ukyayta", "jugo de naranja"),          # no quiere el suplemento
+    ("wawaypa ismun yanayapun, allinchu?", "oscuro"),                      # heces oscuras
+    ("wawaypaq ima mikunataq hierrota qun?", "origen animal"),            # chanka: mikuna
+])
+def test_preguntas_en_quechua_respaldo_local(question, must):
+    assert must in norm(ask(question))
