@@ -320,6 +320,17 @@ def kid_meals(child_id):
     return jsonify([meal_dto(m) for m in c().meals.for_child(child_id)[:20]])
 
 
+@panel.get("/ninos/<child_id>/evolucion")
+@errors
+def kid_evolution(child_id):
+    """Serie diaria de hierro, puntaje del plato y suplemento para el modal de evolución del panel."""
+    try:
+        days = int(request.args.get("dias", 28))
+    except ValueError as e:
+        raise ValidationError("dias debe ser un número entero.") from e
+    return jsonify(c().child_evolution.execute(child_id, days))
+
+
 @panel.post("/visitas")
 @errors
 def visits():

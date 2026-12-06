@@ -9,6 +9,7 @@ from .application.use_cases import (
     ClassifyHemoglobin,
     EraseFamilyData,
     GetAlerts,
+    GetChildEvolution,
     GetFamilySummary,
     GetHealthDashboard,
     LogMeal,
@@ -79,6 +80,7 @@ class Container:
     log_supplement: LogSupplement
     family_summary: GetFamilySummary
     prioritize: PrioritizeChildren
+    child_evolution: GetChildEvolution
     update_clinical: UpdateChildClinical
     classify_hb: ClassifyHemoglobin
     record_hb: RecordHemoglobin
@@ -134,6 +136,7 @@ def build_container(cfg: Config, clock: Clock | None = None) -> Container:
         log_supplement=LogSupplement(children, sups, bus, clock),
         family_summary=GetFamilySummary(children, meals, sups, catalog, clock),
         prioritize=prioritize,
+        child_evolution=GetChildEvolution(children, meals, sups, clock),
         update_clinical=UpdateChildClinical(children, bus),
         classify_hb=classify_hb,
         record_hb=RecordHemoglobin(children, hb_readings, classify_hb, bus),

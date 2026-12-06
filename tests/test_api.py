@@ -2,7 +2,7 @@ import io
 
 from PIL import Image
 
-from tests.conftest import AUTH
+from tests.conftest import AUTH, TODAY
 
 
 def meal(client, code, desc="puré de papa con 2 cucharadas de hígado de pollo y jugo de naranja", photo=None):
@@ -136,3 +136,18 @@ def test_portada_y_app_familiar(client):
     assert r.status_code == 302 and r.headers["Location"].endswith("/familia?codigo=K-DEMO1")
     for asset in ("/static/js/inicio.js", "/static/img/panel.jpg", "/static/img/hemoglobina.jpg", "/static/img/familia.jpg"):
         assert client.get(asset).status_code == 200, asset
+
+
+def test_panel_evolucion_del_nino(client, family):
+    client.post(f"/api/familias/{family}/comidas", data={"descripcion": "hígado de pollo con arroz"})
+    client.post(f"/api/familias/{family}/suplemento", json={"dado": True})
+    kid = client.get("/api/panel/ninos", headers=AUTH).json[0]["nino"]["id"]
+    e = client.get(f"/api/panel/ninos/{kid}/evolucion", headers=AUTH).json
+    assert e["dias"] == 28 and len(e["serie"]) == 28 and e["referencia_hierro_mg"] > 0
+    hoy, ayer = e["serie"][-1], e["serie"][-2]
+    assert hoy["dia"] == TODAY.isoformat() and hoy["comidas"] == 1 and hoy["hierro_mg"] > 0 and hoy["suplemento"] is True
+    assert ayer["suplemento"] is None and ayer["puntaje"] is None      # sin registro no es "no le dio"
+    assert len(client.get(f"/api/panel/ninos/{kid}/evolucion?dias=500", headers=AUTH).json["serie"]) == 90
+    assert client.get(f"/api/panel/ninos/{kid}/evolucion?dias=x", headers=AUTH).status_code == 400
+    assert client.get("/api/panel/ninos/nope/evolucion", headers=AUTH).status_code == 404
+    assert client.get(f"/api/panel/ninos/{kid}/evolucion").status_code == 401

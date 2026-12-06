@@ -254,6 +254,37 @@ class GetFamilySummary:
         }
 
 
+class GetChildEvolution:
+    """Serie diaria para el panel: hierro de las comidas, puntaje del plato y suplemento (por defecto 28 días).
+
+    "suplemento" es None el día que la familia no registró nada: no es lo mismo que "no le dio"."""
+
+    def __init__(self, children: ChildRepository, meals: MealRepository, logs: SupplementRepository, clock: Clock):
+        self.children, self.meals, self.logs, self.clock = children, meals, logs, clock
+
+    def execute(self, child_id: str, days: int = 28) -> dict:
+        child = self.children.get(child_id)
+        if not child:
+            raise NotFound("Niño no encontrado")
+        days = max(7, min(int(days), 90))
+        today = self.clock.today()
+        start = today - timedelta(days=days - 1)
+        meals = [m for m in self.meals.for_child(child.id, start) if m.counts]
+        logs = self.logs.for_child(child.id, start)
+        series = []
+        for i in range(days - 1, -1, -1):
+            d = today - timedelta(days=i)
+            dm = [m for m in meals if local_date(m.created_at) == d]
+            dl = [l for l in logs if l.day == d]
+            series.append({"dia": d.isoformat(), "comidas": len(dm),
+                           "hierro_mg": round(sum(m.total_iron_mg for m in dm), 1),
+                           "puntaje": round(sum(m.score for m in dm) / len(dm)) if dm else None,
+                           "suplemento": any(l.given for l in dl) if dl else None})
+        adh, _ = adherence(logs, today)
+        return {"dias": days, "referencia_hierro_mg": child.daily_iron_reference_mg(today),
+                "adherencia_14d": round(adh * 100), "serie": series}
+
+
 class PrioritizeChildren:
     def __init__(self, children: ChildRepository, meals: MealRepository, logs: SupplementRepository, clock: Clock):
         self.children, self.meals, self.logs, self.clock = children, meals, logs, clock

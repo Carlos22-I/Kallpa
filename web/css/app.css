@@ -168,19 +168,19 @@ details.edit { margin-top: 8px; } details.edit summary { cursor: pointer; color:
 .code-dialog h2 { margin: 0 0 8px; font-size: 20px; }
 .code-big { font: 800 34px/1.2 ui-monospace, Consolas, monospace; letter-spacing: 4px; text-align: center; background: var(--verde-claro); color: var(--verde); padding: 14px; border-radius: 12px; margin: 12px 0; user-select: all; -webkit-user-select: all; }
 
-/* E1-4: evolución de la hemoglobina (una serie, sin leyenda: el título la nombra) */
-.hb-chart { position: relative; margin: 10px 0 0; }
-.hb-chart figcaption { font-size: 12.5px; font-weight: 600; color: var(--tinta); margin-bottom: 2px; }
-.hb-chart svg { width: 100%; height: auto; display: block; overflow: visible; }
-.hb-chart text { font-size: 11px; fill: var(--gris); }
-.hb-chart .g { stroke: var(--linea); stroke-width: 1; }
-.hb-chart .thr { fill: none; stroke: var(--gris); stroke-width: 1.5; stroke-dasharray: 4 4; }
-.hb-chart .ln { fill: none; stroke: var(--verde-2); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.hb-chart .dot { fill: var(--verde-2); stroke: #fff; stroke-width: 2; }
-.hb-chart .hit { fill: transparent; cursor: pointer; }
-.hb-chart .pt:hover .dot { r: 6; }
-.hb-chart .val { fill: var(--tinta); font-weight: 700; }
-.hb-chart .tip { position: absolute; background: var(--tinta); color: #fff; font-size: 12px; padding: 5px 8px; border-radius: 6px; pointer-events: none; white-space: nowrap; z-index: 5; }
+/* Gráficos de la ficha del niño (Hb, hierro diario, suplemento) */
+.chart { position: relative; margin: 10px 0 0; }
+.chart figcaption { font-size: 12.5px; font-weight: 600; color: var(--tinta); margin-bottom: 2px; }
+.chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.chart text { font-size: 11px; fill: var(--gris); }
+.chart .g { stroke: var(--linea); stroke-width: 1; }
+.chart .thr { fill: none; stroke: var(--gris); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.chart .ln { fill: none; stroke: var(--verde-2); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .dot { fill: var(--verde-2); stroke: #fff; stroke-width: 2; }
+.chart .hit { fill: transparent; cursor: pointer; }
+.chart .pt:hover .dot { r: 6; }
+.chart .val { fill: var(--tinta); font-weight: 700; }
+.chart .tip { position: absolute; background: var(--tinta); color: #fff; font-size: 12px; padding: 5px 8px; border-radius: 6px; pointer-events: none; white-space: nowrap; z-index: 5; }
 
 /* Ingreso al panel (ADR-010) */
 [hidden] { display: none !important; }
@@ -247,3 +247,70 @@ a.brand { color: inherit; text-decoration: none; }
   .l-steps, .l-stats { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) { .landing header.top nav { display: none; } }
+
+/* ---------- Navegación por pestañas (panel y app familiar) ---------- */
+.tabbar { display: flex; gap: 4px; margin: 16px 0 12px; border-bottom: 1px solid var(--linea); overflow-x: auto; scrollbar-width: thin; }
+.tabbar [role=tab] { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; font: inherit; font-weight: 600;
+  font-size: 14px; color: var(--gris); padding: 10px 14px; border-bottom: 3px solid transparent; margin-bottom: -1px; cursor: pointer; border-radius: 8px 8px 0 0; }
+.tabbar [role=tab]:hover { color: var(--verde); background: var(--verde-claro); }
+.tabbar [role=tab][aria-selected=true] { color: var(--verde); border-bottom-color: var(--verde); }
+.tabbar [role=tab]:focus-visible { outline: 2px solid var(--verde-2); outline-offset: -2px; }
+.tabbar.small { margin: 0 0 4px; } .tabbar.small [role=tab] { font-size: 13.5px; padding: 8px 12px; }
+.toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.toolbar input[type=search] { flex: 1 1 220px; width: auto; padding: 9px 12px; border: 1px solid var(--linea); border-radius: 10px; font: inherit; }
+.toolbar select { width: auto; padding: 9px 10px; }
+details.info { margin: 0 0 10px; } details.info summary { cursor: pointer; color: var(--verde-2); font-size: 13px; font-weight: 600; }
+details.info p { margin: 6px 0 0; }
+
+/* ---------- Lista compacta de niños priorizados ---------- */
+.kid-head, .kid { display: grid; grid-template-columns: 34px minmax(160px, 1fr) 170px 120px 56px 90px; gap: 10px; align-items: center; }
+.kid-head { font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--gris); padding: 0 12px 6px; border-bottom: 1px solid var(--linea); }
+.kid-list { display: flex; flex-direction: column; }
+.kid { width: 100%; text-align: left; font: inherit; color: inherit; background: #fff; border: 0; border-bottom: 1px solid var(--linea); padding: 10px 12px; cursor: pointer; }
+.kid:hover { background: #faf5f5; } .kid:focus-visible { outline: 2px solid var(--verde-2); outline-offset: -2px; }
+.kid .rank { color: var(--gris); font-weight: 700; font-size: 13px; }
+.kid .who { display: flex; flex-direction: column; min-width: 0; }
+.kid .who small { color: var(--gris); font-size: 12.5px; }
+.kid .who .why { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kid .adh { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.kid .go { color: var(--verde-2); font-size: 13px; font-weight: 600; text-align: right; }
+.score { font-weight: 800; font-size: 18px; } .score.t-alta { color: var(--rojo); } .score.t-media { color: #a8670f; } .score.t-baja { color: #2e7d32; }
+@media (max-width: 760px) {
+  .kid-head { display: none; }
+  .kid { grid-template-columns: 26px 1fr auto; grid-template-areas: "r w s" "r h a"; row-gap: 4px; }
+  .kid .rank { grid-area: r; } .kid .who { grid-area: w; } .kid > span:nth-child(3) { grid-area: h; }
+  .kid .adh { grid-area: a; text-align: right; } .kid .score { grid-area: s; text-align: right; } .kid .go { display: none; }
+}
+
+/* ---------- Ruta ---------- */
+.route-grid { grid-template-columns: 1.4fr 1fr; align-items: start; }
+.stops { margin: 8px 0 0; padding-left: 22px; font-size: 13.5px; } .stops li { margin: 4px 0; }
+@media (max-width: 900px) { .route-grid { grid-template-columns: 1fr; } }
+
+/* ---------- Ficha del niño (modal) ---------- */
+body:has(dialog[open]) { overflow: hidden; }
+.ficha { border: 0; border-radius: var(--radio); padding: 0; width: min(760px, calc(100% - 24px)); max-height: calc(100vh - 32px); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+.ficha[open] { display: flex; flex-direction: column; }
+.ficha::backdrop { background: rgba(20, 30, 25, .55); }
+.ficha-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; padding: 16px 18px 8px; }
+.ficha-top h2 { margin: 0; font-size: 20px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ficha-nav { flex-wrap: nowrap; }
+.btn.icon { padding: 6px 11px; font-size: 18px; line-height: 1; }
+.ficha .tabbar { padding: 0 12px; }
+.ficha-body { padding: 8px 18px 18px; overflow: auto; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 6px 0 4px; }
+.stat { background: var(--fondo); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; }
+.stat b { font-size: 18px; color: var(--verde); } .stat span { font-size: 12px; color: var(--gris); }
+.stat.bad { background: #fdecea; } .stat.bad b { color: var(--rojo); }
+@media (max-width: 600px) { .stats { grid-template-columns: 1fr 1fr; } .ficha-top { flex-direction: column; } }
+.chart { margin-top: 16px; }
+.chart .ib { fill: var(--verde-2); } .chart .ib-ok { fill: #2e7d32; } .chart .ib-none { fill: #d5dcd9; }
+.chart .pt:hover .ib, .chart .pt:hover .ib-ok { opacity: .8; }
+.chart .lbl { font-size: 10.5px; }
+.chart .legend .dot { border-radius: 3px; }
+.chart-empty { background: var(--fondo); border-radius: 10px; padding: 12px; margin-top: 16px; }
+.strip { display: grid; grid-template-columns: repeat(28, 1fr); gap: 3px; margin: 6px 0 2px; }
+.strip i { display: block; aspect-ratio: 1; border-radius: 3px; }
+.d-si { background: #2e7d32; } .d-no { background: var(--rojo); } .d-nd { background: #d5dcd9; }
+.reasons { padding-left: 20px; } .reasons li { margin: 6px 0; }
+.card.narrow { max-width: 760px; margin: 0 auto; }
