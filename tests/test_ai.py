@@ -186,3 +186,19 @@ def test_reconoce_platos_comunes_de_abancay(local):
     assert {"mote_maiz", "cerdo", "leche"} <= ids(b)     # el queso sigue contando como lácteo (inhibidor)
     assert "camote" not in ids(local.analyze("mote", None, None, FOODS))
     assert "mote_maiz" not in ids(local.analyze("camote", None, None, FOODS))
+
+
+@pytest.mark.parametrize("texto,esperado", [
+    ("pollo a la brasa con papas y ensalada", "espesa"),
+    ("mazamorra de kiwicha", "espesa"),
+    ("chairo con chuño y carne", "sopa"),
+    ("sopa de fideos con pollo a la brasa", "sopa"),          # sopa manda
+    ("lo que sobró del almuerzo pasado: arroz y huevo", "desconocida"),   # 'pasado' no es 'asado'
+])
+def test_consistencia_por_palabras(local, texto, esperado):
+    assert local.analyze(texto, None, None, FOODS).consistency == esperado
+
+
+def test_catalogo_marca_bebidas_azucaradas():
+    by_id = CATALOG.by_id()
+    assert by_id["gaseosa"].sugary and not by_id["infusion"].sugary and not by_id["pollo"].sugary
