@@ -1,9 +1,10 @@
+import re
 from datetime import date, datetime, timedelta, timezone
 
 import pytest
 
 from app.domain.models import Child, DetectedFood, Food, GeoPoint, HbStatus, Meal, SupplementLog, local_date
-from app.domain.services.nutrition import build_items, evaluate_meal
+from app.domain.services.nutrition import TIP_SWAP, TIP_UNDER_6, build_items, evaluate_meal, meal_verdict
 from app.domain.services.recommender import recommend
 from app.domain.services.risk import adherence, adherence_trend, score_child
 from app.domain.services.routing import plan_visits
@@ -119,3 +120,111 @@ def test_recomendador_respeta_edad_y_prioriza_hierro():
 def test_fecha_local_peru():
     # 02:00 UTC del 23 = 21:00 del 22 en Lima
     assert local_date(datetime(2026, 11, 23, 2, 0, tzinfo=timezone.utc)) == date(2026, 11, 22)
+
+
+# --- Puntaje "Plato con hierro": textos, orden de consejos y edad (P6) ---
+CAT2 = {**CAT, **{f.id: f for f in [
+    Food("papa", "Papa", ("papa",), 0.5, False, "tuberculo", 100),
+    Food("lechuga", "Lechuga", ("lechuga",), 1.0, False, "verdura", 15),
+    Food("tomate", "Tomate", ("tomate",), 0.3, False, "verdura", 30, vitamin_c=True),
+    Food("pepino", "Pepino", ("pepino",), 0.3, False, "verdura", 20),
+    Food("leche", "Leche", ("leche",), 0.1, False, "lacteo", 150, inhibitor=True),
+    Food("gaseosa", "Gaseosa", ("gaseosa",), 0.0, False, "bebida", 200, sugary=True),
+    Food("huevo", "Huevo", ("huevo",), 1.8, False, "animal", 50),
+]}}
+
+
+def plato(*pares, cons="espesa", ref=7.0, edad=None):
+    items = build_items(tuple(DetectedFood(i, g) for i, g in pares), CAT2)
+    return evaluate_meal(items, CAT2, ref, cons, edad)
+
+
+def suma_razones(ev):
+    return sum(int(m.group(1)) for r in ev["reasons"] if (m := re.search(r"\(([+-]\d+)\)$", r)))
+
+
+def test_pollo_a_la_brasa_con_ensalada_no_dice_preparacion_espesa():
+    """El caso de la captura (82/100): un segundo no es una "preparación espesa para el estómago pequeño"."""
+    ev = plato(("pollo", 90), ("papa", 100), ("lechuga", 30), ("tomate", 40), ("pepino", 30), edad=20)
+    assert ev["score"] == 82
+    assert not any("estómago" in r for r in ev["reasons"])
+    assert any(r.startswith("Es un segundo, puré o papilla, no una sopa") for r in ev["reasons"])
+    assert ev["tips"][0] == TIP_SWAP
+    assert meal_verdict(ev["score"]) == "Buen plato, puede tener más hierro"
+
+
+@pytest.mark.parametrize("pares,cons", [
+    ((("pollo", 90), ("papa", 100), ("tomate", 40)), "espesa"),
+    ((("sangrecita", 30), ("arroz", 80), ("naranja", 100)), "espesa"),
+    ((("arroz", 80), ("leche", 150)), "sopa"),
+    ((("sangrecita", 10), ("gaseosa", 200)), "desconocida"),
+    ((("huevo", 50), ("papa", 100)), "desconocida"),
+])
+def test_las_razones_suman_el_puntaje(pares, cons):
+    ev = plato(*pares, cons=cons)
+    assert max(0, suma_razones(ev)) == ev["score"]        # el puntaje no baja de 0
+
+
+def test_consejos_ordenados_por_lo_que_mas_suma():
+    ev = plato(("arroz", 80), ("te", 150), cons="sopa")
+    assert ev["tips"][0].startswith("Agrega 2 cucharadas")          # +25 y más cobertura
+    assert len(ev["tips"]) == 3 and TIP_SWAP not in ev["tips"]
+
+
+def test_inhibidor_dice_lo_que_se_tomo():
+    leche = plato(("sangrecita", 30), ("naranja", 100), ("leche", 150))
+    assert any(r.startswith("Tomó leche con la comida") for r in leche["reasons"])
+    assert "Da la leche lejos del almuerzo (al menos 1 hora)." in leche["tips"]
+    te = plato(("sangrecita", 30), ("naranja", 100), ("te", 150))
+    assert any(r.startswith("Tomó té, café o mate con la comida") for r in te["reasons"])
+
+
+def test_gaseosa_resta_y_sugiere_agua():
+    base = plato(("sangrecita", 30), ("naranja", 100))
+    con = plato(("sangrecita", 30), ("naranja", 100), ("gaseosa", 200))
+    assert con["score"] == base["score"] - 5
+    assert any("gaseosa" in t for t in con["tips"])
+    assert con["absorbable_iron_mg"] == base["absorbable_iron_mg"]   # no es inhibidor
+
+
+def test_huevo_solo_recibe_consejo_propio():
+    ev = plato(("huevo", 50), ("papa", 100))
+    assert ev["tips"][0].startswith("El huevo es nutritivo")
+
+
+def test_porcion_chica_de_sangrecita_sugiere_subirla():
+    ev = plato(("sangrecita", 5), ("naranja", 100), ref=11.0)
+    assert ev["tips"][0].startswith("Sube a 2 cucharadas")
+    assert not any(t.startswith("Sube") for t in plato(("sangrecita", 30), ("naranja", 100))["tips"])
+
+
+def test_porcion_completa_que_no_alcanza_tambien_da_consejo():
+    higado = Food("higado_res", "Hígado de res", ("higado",), 5.4, True, "animal_hierro", 30)
+    items = build_items((DetectedFood("higado_res", 30), DetectedFood("naranja", 100)), {**CAT2, "higado_res": higado})
+    ev = evaluate_meal(items, {**CAT2, "higado_res": higado}, 11.0, "espesa", 8)
+    assert ev["score"] < 90 and ev["tips"][0].startswith("Para su edad aún le falta hierro")
+
+
+def test_menor_de_6_meses_primero_lactancia():
+    ev = plato(("sangrecita", 30), ("arroz", 80), edad=4)
+    assert ev["tips"][0] == TIP_UNDER_6
+
+
+@pytest.mark.parametrize("edad,inicio", [(7, "A esta edad sírvelo aplastado"), (10, "A esta edad sírvelo picado"),
+                                         (20, None)])
+def test_textura_segun_edad_solo_si_hay_espacio(edad, inicio):
+    ev = plato(("sangrecita", 30), ("arroz", 80), ("naranja", 100), ref=11.0, edad=edad)
+    textura = [t for t in ev["tips"] if t.startswith("A esta edad")]
+    assert textura == ([] if inicio is None else [textura[0]]) and (inicio is None or textura[0].startswith(inicio))
+
+
+
+def test_textura_no_desplaza_consejos_de_hierro():
+    tips = plato(("arroz", 80), ("te", 150), edad=7)["tips"]       # animal, té y vitamina C pesan más
+    assert len(tips) == 3 and not any(t.startswith("A esta edad") for t in tips)
+
+
+def test_veredicto_por_puntaje():
+    assert [meal_verdict(s) for s in (95, 82, 50, 10)] == [
+        "¡Excelente plato con hierro!", "Buen plato, puede tener más hierro", "Le falta hierro", "Muy poco hierro"]
+    assert meal_verdict(0, has_items=False) == "No se reconocieron alimentos"

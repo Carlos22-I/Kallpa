@@ -115,11 +115,12 @@
       descartada_privacidad: "🔒 En la foto aparecía una persona: la foto no se guardó. Toma la foto solo del plato." }[m.estado];
     return `<div class="result ${cls}">
       <div class="row"><span class="score-badge" style="color:${m.puntaje >= 70 ? "#2e7d32" : m.puntaje >= 40 ? "#8a6100" : "#b3261e"}">${m.puntaje}/100</span>
-        <div><b>Plato con hierro</b><div class="muted">~${m.hierro_total_mg} mg de hierro (${m.hierro_hemo_mg} mg de origen animal)</div></div></div>
+        <div><b>${esc(m.veredicto || "Plato con hierro")}</b><div class="muted">~${m.hierro_total_mg} mg de hierro (${m.hierro_hemo_mg} mg de origen animal)</div></div></div>
       ${status ? `<p><b>${status}</b></p>` : ""}
       <div style="margin-top:8px">${m.alimentos.map((a) => `<div class="food"><span>${a.origen_animal ? "🥩" : "🌿"} ${esc(a.nombre)} · ${a.gramos} g</span><b>${a.hierro_mg} mg</b></div>`).join("") || '<span class="muted">No se reconocieron alimentos.</span>'}</div>
       <ul class="muted" style="padding-left:18px">${m.razones.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
-      ${m.consejos.length ? `<b>Para mejorar:</b><ul style="padding-left:18px;margin:4px 0">${m.consejos.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : "<b>¡Excelente plato! 💪</b>"}
+      ${m.puntaje >= 90 ? "<b>¡Excelente plato! 💪</b>" : ""}
+      ${m.consejos.length ? `<b>${m.puntaje >= 90 ? "Un consejo más:" : "Para mejorar:"}</b><ul style="padding-left:18px;margin:4px 0">${m.consejos.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
       <div class="muted" style="margin-top:6px">Confianza de la IA: ${Math.round(m.confianza * 100)}% · ${esc(m.proveedor)}</div>
       <div class="conf-bar"><span style="width:${Math.round(m.confianza * 100)}%"></span></div>
     </div>`;

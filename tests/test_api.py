@@ -26,6 +26,7 @@ def test_registro_requiere_consentimiento_y_datos_validos(client):
 def test_flujo_familia(client, family):
     r = meal(client, family)
     assert r.status_code == 201 and r.json["puntaje"] >= 90
+    assert r.json["veredicto"] == "¡Excelente plato con hierro!"
     assert {a["id"] for a in r.json["alimentos"]} == {"papa", "higado_pollo", "naranja"}
     s = client.post(f"/api/familias/{family}/suplemento", json={"dado": True}).json
     assert s["dado"] and not s["molestia_reportada"]

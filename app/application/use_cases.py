@@ -173,7 +173,8 @@ class LogMeal:
         cat = self.catalog.by_id()
         items = build_items(analysis.foods, cat)
         today = self.clock.today()
-        ev = evaluate_meal(items, cat, child.daily_iron_reference_mg(today), analysis.consistency)
+        ev = evaluate_meal(items, cat, child.daily_iron_reference_mg(today), analysis.consistency,
+                           child.age_months(today))
 
         photo_path = None
         status = MealStatus.REGISTRADA
