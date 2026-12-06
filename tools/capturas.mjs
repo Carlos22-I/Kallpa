@@ -1,12 +1,15 @@
 // Capturas de Kallpa con Edge headless vía CDP (sin dependencias: Node 22+ trae WebSocket).
 // Uso: node capturas.mjs <URL base> <token del panel> <foto del plato> <carpeta de salida>
 import { spawn } from "node:child_process";
-import { writeFileSync, readFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, readFileSync, mkdirSync, existsSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { tmpdir } from "node:os";
 
 const [BASE, TOKEN, FOTO, OUT] = process.argv.slice(2);
 if (!BASE || !TOKEN || !FOTO || !OUT) { console.error("Uso: node capturas.mjs <URL> <token> <foto> <salida>"); process.exit(2); }
+// Sin este control, una ruta equivocada solo se nota al final como "Failed to fetch" en la captura del plato.
+if (!existsSync(FOTO)) { console.error(`✘ No existe la foto del plato: ${resolve(FOTO)}
+  Arrastra el archivo a la terminal para pegar su ruta exacta.`); process.exit(2); }
 mkdirSync(OUT, { recursive: true });
 const EDGE = process.env.EDGE || "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 const PORT = 9333;
