@@ -6,7 +6,8 @@
 - **Project name:** Kallpa — AI against child anemia in the Peruvian Andes
 - **Elevator pitch:** Families snap a photo of their child's plate (Spanish or Quechua); AI recognizes Andean foods, iron is computed from a food table, and nurses get altitude-adjusted hemoglobin classification per Peru's national guideline, explainable priorities and visit routes.
 - **Built with:** python, flask, claude, anthropic-api, openai-compatible-api, gemini, postgresql, neon, sqlite, bm25, leaflet, openstreetmap, javascript, html5, css3, pillow, pytest, docker, render, github-actions
-- **Try it out:** `<URL Render>` · `<URL GitHub>` · demo family code: `K-DEMO1` · health panel token: `<token>`
+- **Try it out:** https://kallpa-i5fn.onrender.com · https://github.com/Carlos22-I/Kallpa · demo family code: `K-DEMO1` · health panel token: `<token>`
+  > El token **no se publica en este repositorio** (es público). Péguenlo solo en el campo de Devpost para el jurado.
 - **Video:** `<URL YouTube>`
 
 ---
