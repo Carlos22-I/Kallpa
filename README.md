@@ -9,11 +9,12 @@
 
 Proyecto para **SLAY HACKS 2026** y el curso de **Arquitectura de Software**.
 
-> **Estado del proyecto (30/11/2026):** en replanteamiento. El prototipo funciona; ahora estamos definiendo la visión, los roles del panel de salud, el apoyo al diagnóstico y la retención de datos.
+> **Estado del proyecto (5/12/2026):** versión 1.1 lista para la entrega, con apoyo al diagnóstico de la hemoglobina según la NTS 213 ([ADR-008](docs/adr/008-apoyo-al-diagnostico.md)), retención de datos ([ADR-009](docs/adr/009-retencion-de-datos.md)) y sesión del panel ([ADR-010](docs/adr/010-consolidado-v1-1.md)). Demo: https://kallpa-i5fn.onrender.com
 > 📌 [Visión](docs/vision.md) · 🗺️ [Hoja de ruta](docs/roadmap.md) · 🏛️ [Arquitectura](docs/arquitectura.md)
 
 ![App familiar](docs/capturas/01-app-familia.png)
 ![Panel de salud](docs/capturas/02-panel-salud.png)
+![Apoyo al diagnóstico: hemoglobina ajustada por altura y clasificación sugerida](docs/capturas/04-clasificacion-hb.png)
 
 ---
 

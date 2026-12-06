@@ -14,7 +14,7 @@
 | 2 | Problema y solución (para quién) | `docs/devpost.md` | ✅ |
 | 3 | Implementación de IA | `docs/devpost.md`, `README.md` | ✅ |
 | 4 | Demo funcional + acceso | `render.yaml`, `docs/despliegue.md` | ⬜ desplegar |
-| 5 | Capturas | `docs/capturas/` | ⬜ recapturar con una foto real y el mapa real |
+| 5 | Capturas | `docs/capturas/` | 🟨 panel, mapa real y clasificación de Hb listos (`02`, `04`, `05`); falta `01` con una foto real del equipo (`tools/capturas.mjs`) |
 | 6 | Repositorio con instrucciones | `README.md` | ⬜ subir a GitHub público |
 | 7 | Video de 2 a 4 min | `docs/guion-video.md` | ⬜ grabar |
 
