@@ -12,7 +12,7 @@ Lo de hoy ya está en `main` y desplegado: ficha del niño con evolución (#43),
 | P3 | Elegibilidad (§1) y ensayo de la defensa (§5) | Los 3 | Casillas marcadas |
 | P4 | **Después de la entrega:** Carlos cambia `PANEL_TOKEN` en Render (se usó en capturas y quedó en historiales de terminal) | Carlos | Token nuevo; el anterior ya no entra |
 | P5 | Opcional: `ANTHROPIC_API_KEY` en Render para usar Claude antes que Gemini (hoy la IA corre solo con Gemini gratis) | Carlos | `/api/health` lista `claude:…` primero |
-| P6 | Revisar la regla "Preparación espesa (+10)": se aplicó a un pollo a la brasa con ensalada. Es código: va después del 7/12 | — | Issue abierto o regla ajustada con pruebas |
+| P6 | ✅ 6/12: regla "Preparación espesa (+10)" revisada (ahora "segundo, puré o papilla, no sopa"), con consejos ordenados por impacto, edad, gaseosa, titular del resultado y 24 pruebas nuevas | — | Hecho (PR "puntaje-plato") |
 
 > Render no siempre despliega solo al unir un PR: si a los ~15 min el sitio no cambió, Carlos hace **Manual Deploy → Deploy latest commit**.
 
@@ -38,7 +38,7 @@ La página muestra dos versiones de los criterios (30/30/20/20 y 25/25/20/15/15)
 | Criterio | Evidencia |
 |---|---|
 | Innovación y creatividad (30 / 25) | Problema crítico de Apurímac; foto del plato con alimentos andinos y quechua; une familia y establecimiento en un solo flujo |
-| Ejecución técnica (30 / 25) | Hexagonal, Bridge + Strategy, circuit breaker, RAG + BM25, priorización, recomendador, 2-opt, 209 pruebas, CI, Docker |
+| Ejecución técnica (30 / 25) | Hexagonal, Bridge + Strategy, circuit breaker, RAG + BM25, priorización, recomendador, 2-opt, 233 pruebas, CI, Docker |
 | Diseño y UX (20 / 15) | Resultado con puntaje, iconos y consejos concretos; registro en 3 pasos; panel accionable |
 | Presentación e impacto (20 / 20) | 55.8 % de anemia; impacto en la adherencia; listo para un piloto; video con un caso real |
 | IA y uso responsable (15) | "La IA percibe, el dominio calcula"; no diagnostica ni dosifica; privacidad; `docs/ia-responsable.md` |

@@ -7,6 +7,10 @@ auditable. Así un modelo de lenguaje nunca "inventa" cifras nutricionales.
 Absorción: factores educativos simplificados basados en la literatura
 (hierro hemínico ~15-35 %, no hemínico ~2-20 % según potenciadores e
 inhibidores). Son estimaciones orientativas, NO una prescripción.
+
+Explicabilidad: cada punto del puntaje aparece en una razón con su signo
+(las razones suman el puntaje), y los consejos se ordenan por cuántos
+puntos sumaría seguirlos: el primero es siempre el cambio que más ayuda.
 """
 from __future__ import annotations
 
@@ -19,6 +23,22 @@ NONHEME_ABSORPTION = 0.05
 VIT_C_BOOST = 1.6
 INHIBITOR_FACTOR = 0.6
 MEAL_SHARE = 1 / 3          # un almuerzo debería cubrir ~1/3 de la referencia diaria
+RICH_PORTION_G = 30         # 2 cucharadas de sangrecita, bazo, hígado o bofe
+
+PTS_COVER, PTS_RICH, PTS_ANIMAL, PTS_VIT_C, PTS_THICK, PTS_UNKNOWN = 50, 25, 12, 15, 10, 5
+PEN_INHIBITOR, PEN_SUGARY = 15, 5
+
+TIP_RICH = "Agrega 2 cucharadas de un alimento de origen animal rico en hierro (sangrecita, bazo, hígado, bofe)."
+TIP_SWAP = "Cambia o suma 2 cucharadas de sangrecita, bazo, hígado o bofe: tienen mucho más hierro."
+TIP_EGG = ("El huevo es nutritivo, pero su hierro se absorbe poco: suma 2 cucharadas de sangrecita, bazo, "
+           "hígado o bofe.")
+TIP_VIT_C = "Acompaña con naranja, mandarina, papaya, tuna o unas gotas de limón."
+TIP_SOUP = "Prefiere segundos o papillas espesas; las sopas llenan pero alimentan poco."
+TIP_SUGARY = "Cambia la gaseosa por agua o un refresco natural de naranja o limón, que además ayuda a absorber el hierro."
+TIP_UNDER_6 = ("Hasta los 6 meses solo necesita leche materna. Antes de darle otros alimentos, consulta en tu "
+               "establecimiento de salud.")
+TIP_TEXTURE_6_8 = "A esta edad sírvelo aplastado con tenedor, en puré o papilla espesa."
+TIP_TEXTURE_9_11 = "A esta edad sírvelo picado en trozos pequeños, para que aprenda a masticar."
 
 
 def build_items(detected: tuple[DetectedFood, ...], catalog: Mapping[str, Food]) -> list[MealItem]:
@@ -32,74 +52,122 @@ def build_items(detected: tuple[DetectedFood, ...], catalog: Mapping[str, Food])
     return items
 
 
+def _inhibitor_phrase(foods: list[Food]) -> tuple[str, str]:
+    """('té, café o mate y leche', 'las infusiones y la leche') según lo que se tomó."""
+    dairy = any(f.group == "lacteo" for f in foods)
+    infusion = any(f.group != "lacteo" for f in foods)
+    said = " y ".join((["té, café o mate"] if infusion else []) + (["leche"] if dairy else []))
+    give = " y ".join((["las infusiones"] if infusion else []) + (["la leche"] if dairy else []))
+    return said, give
+
+
 def evaluate_meal(items: list[MealItem], catalog: Mapping[str, Food], daily_reference_mg: float,
-                  consistency: str = "desconocida") -> dict:
+                  consistency: str = "desconocida", age_months: int | None = None) -> dict:
+    foods = {i.food_id: catalog[i.food_id] for i in items if i.food_id in catalog}
     total = sum(i.iron_mg for i in items)
     heme = sum(i.iron_mg for i in items if i.heme)
     nonheme = total - heme
-    has_c = any(catalog[i.food_id].vitamin_c for i in items if i.food_id in catalog)
-    has_inh = any(catalog[i.food_id].inhibitor for i in items if i.food_id in catalog)
-    animal_rich = any(catalog[i.food_id].group == "animal_hierro" for i in items if i.food_id in catalog)
+    has_c = any(f.vitamin_c for f in foods.values())
+    inhibitors = [f for f in foods.values() if f.inhibitor]
+    sugary = any(f.sugary for f in foods.values())
+    rich_g = sum(i.grams for i in items if i.food_id in foods and foods[i.food_id].group == "animal_hierro")
+    egg_only = not heme and any(f.group == "animal" for f in foods.values())
 
-    nonheme_abs = NONHEME_ABSORPTION * (VIT_C_BOOST if has_c else 1) * (INHIBITOR_FACTOR if has_inh else 1)
-    absorbable = heme * HEME_ABSORPTION * (INHIBITOR_FACTOR if has_inh else 1) + nonheme * nonheme_abs
+    nonheme_abs = NONHEME_ABSORPTION * (VIT_C_BOOST if has_c else 1) * (INHIBITOR_FACTOR if inhibitors else 1)
+    absorbable = heme * HEME_ABSORPTION * (INHIBITOR_FACTOR if inhibitors else 1) + nonheme * nonheme_abs
 
     reasons: list[str] = []
-    tips: list[str] = []
+    tips: list[tuple[float, str]] = []      # (puntos que sumaría seguirlo, consejo)
     ref = daily_reference_mg or 7.0
     target_meal = ref * MEAL_SHARE
 
-    # 1) Cobertura de hierro del plato (50 pts)
+    # 1) Cobertura de hierro del plato (50 pts). Se redondea aquí para que las razones sumen el puntaje.
     cover = min(1.0, total / target_meal) if target_meal else 0
-    s_cover = 50 * cover
-    reasons.append(f"Aporta ~{total:.1f} mg de hierro, {cover * 100:.0f} % de lo esperado para una comida (+{s_cover:.0f})")
+    s_cover = round(PTS_COVER * cover)
+    reasons.append(f"Aporta ~{total:.1f} mg de hierro, {cover * 100:.0f} % de lo esperado para una comida (+{s_cover})")
+    missing_cover = PTS_COVER - s_cover
 
     # 2) Fuente animal rica en hierro (25 pts) / animal común (12)
-    if animal_rich:
-        s_animal = 25.0
-        reasons.append("Incluye un alimento de origen animal rico en hierro (+25)")
+    if rich_g:
+        s_animal = PTS_RICH
+        reasons.append(f"Incluye un alimento de origen animal rico en hierro (+{PTS_RICH})")
+        if missing_cover and rich_g < RICH_PORTION_G:
+            tips.append((missing_cover, "Sube a 2 cucharadas (unos 30 g) el alimento de origen animal: "
+                                        "es lo que más hierro le da al plato."))
+        elif missing_cover:
+            tips.append((missing_cover, "Para su edad aún le falta hierro: sirve un poco más o alterna con "
+                                        "sangrecita o bazo, que tienen más hierro."))
     elif heme > 0:
-        s_animal = 12.0
-        reasons.append("Incluye un alimento de origen animal (+12)")
-        tips.append("Cambia o suma 2 cucharadas de sangrecita, bazo, hígado o bofe: tienen mucho más hierro.")
+        s_animal = PTS_ANIMAL
+        reasons.append(f"Incluye un alimento de origen animal (+{PTS_ANIMAL})")
+        tips.append((PTS_RICH - PTS_ANIMAL + missing_cover, TIP_SWAP))
     else:
-        s_animal = 0.0
-        tips.append("Agrega 2 cucharadas de un alimento de origen animal rico en hierro (sangrecita, bazo, hígado, bofe).")
+        s_animal = 0
+        tips.append((PTS_RICH + missing_cover, TIP_EGG if egg_only else TIP_RICH))
 
     # 3) Vitamina C (15 pts)
     if has_c:
-        s_c = 15.0
-        reasons.append("Tiene fruta o verdura con vitamina C que ayuda a absorber el hierro (+15)")
+        s_c = PTS_VIT_C
+        reasons.append(f"Tiene fruta o verdura con vitamina C que ayuda a absorber el hierro (+{PTS_VIT_C})")
     else:
-        s_c = 0.0
-        tips.append("Acompaña con naranja, mandarina, papaya, tuna o unas gotas de limón.")
+        s_c = 0
+        tips.append((PTS_VIT_C, TIP_VIT_C))
 
-    # 4) Consistencia (10 pts)
+    # 4) Consistencia (10 pts): "espesa" es cualquier comida que no es sopa (segundo, puré, papilla, mazamorra).
     if consistency == "espesa":
-        s_cons = 10.0
-        reasons.append("Preparación espesa, adecuada para el estómago pequeño del niño (+10)")
+        s_cons = PTS_THICK
+        reasons.append(f"Es un segundo, puré o papilla, no una sopa: en poca cantidad lleva más alimento (+{PTS_THICK})")
     elif consistency == "sopa":
-        s_cons = 0.0
-        tips.append("Prefiere segundos o papillas espesas; las sopas llenan pero alimentan poco.")
+        s_cons = 0
+        tips.append((PTS_THICK, TIP_SOUP))
     else:
-        s_cons = 5.0
+        s_cons = PTS_UNKNOWN
+        reasons.append(f"No se pudo ver si es sopa o segundo (+{PTS_UNKNOWN})")
 
-    # Penalidad por inhibidores
-    s_inh = 0.0
-    if has_inh:
-        s_inh = -15.0
-        reasons.append("Se tomó té, café, mate o leche con la comida: reduce la absorción del hierro (-15)")
-        tips.append("Da las infusiones y la leche lejos del almuerzo (al menos 1 hora).")
+    # Penalidades: inhibidores de la absorción y bebidas azucaradas
+    s_pen = 0
+    if inhibitors:
+        s_pen -= PEN_INHIBITOR
+        said, give = _inhibitor_phrase(inhibitors)
+        reasons.append(f"Tomó {said} con la comida: reduce la absorción del hierro (-{PEN_INHIBITOR})")
+        tips.append((PEN_INHIBITOR, f"Da {give} lejos del almuerzo (al menos 1 hora)."))
+    if sugary:
+        s_pen -= PEN_SUGARY
+        reasons.append(f"Tomó gaseosa o refresco azucarado: llena sin aportar hierro (-{PEN_SUGARY})")
+        tips.append((PEN_SUGARY, TIP_SUGARY))
 
-    score = int(round(max(0, min(100, s_cover + s_animal + s_c + s_cons + s_inh))))
+    # Edad: antes de los 6 meses va primero; la textura según la edad, solo si queda espacio.
+    if age_months is not None:
+        if age_months < 6:
+            tips.append((1000, TIP_UNDER_6))
+        elif consistency != "sopa" and age_months < 9:
+            tips.append((0.5, TIP_TEXTURE_6_8))
+        elif consistency != "sopa" and age_months < 12:
+            tips.append((0.5, TIP_TEXTURE_9_11))
+
+    score = int(max(0, min(100, s_cover + s_animal + s_c + s_cons + s_pen)))
+    ordered = [t for _, t in sorted(tips, key=lambda x: -x[0])]
     if not items:
         score, reasons = 0, ["No se reconocieron alimentos"]
-        tips = ["Toma la foto desde arriba y con buena luz, o escribe qué comió el niño."]
+        ordered = ["Toma la foto desde arriba y con buena luz, o escribe qué comió el niño."]
     return {
         "total_iron_mg": round(total, 2),
         "heme_iron_mg": round(heme, 2),
         "absorbable_iron_mg": round(absorbable, 2),
         "score": score,
         "reasons": reasons,
-        "tips": tips[:3],
+        "tips": ordered[:3],
     }
+
+
+def meal_verdict(score: int, has_items: bool = True) -> str:
+    """Titular del resultado para la familia, con los mismos cortes de color que la app (70 y 40)."""
+    if not has_items:
+        return "No se reconocieron alimentos"
+    if score >= 90:
+        return "¡Excelente plato con hierro!"
+    if score >= 70:
+        return "Buen plato, puede tener más hierro"
+    if score >= 40:
+        return "Le falta hierro"
+    return "Muy poco hierro"

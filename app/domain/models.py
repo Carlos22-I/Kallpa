@@ -83,6 +83,7 @@ class Food:
     portion_g: float
     vitamin_c: bool = False
     inhibitor: bool = False
+    sugary: bool = False        # bebida azucarada: llena sin nutrir
 
 
 @dataclass(frozen=True)

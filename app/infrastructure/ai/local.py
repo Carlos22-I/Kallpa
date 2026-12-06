@@ -23,12 +23,19 @@ NUM_WORDS = {"un": 1, "una": 1, "uno": 1, "dos": 2, "tres": 3, "cuatro": 4, "med
 UNITS_G = {"cucharada": 15, "cucharadas": 15, "cucharadita": 5, "cucharaditas": 5, "cuchara": 15,
            "taza": 150, "tazas": 150, "vaso": 200, "plato": 200, "presa": 50, "presas": 50, "trozo": 30,
            "trozos": 30, "rodaja": 20, "unidad": 50, "puñado": 30, "punado": 30}
-SOUP_WORDS = ("sopa", "caldo", "chupe", "lawa", "yaku", "aguadito", "sustancia")
-THICK_WORDS = ("segundo", "pure", "papilla", "aplastado", "espeso", "picado", "tortilla", "guiso", "saltado")
+SOUP_WORDS = ("sopa", "caldo", "chupe", "lawa", "lagua", "yaku", "aguadito", "sustancia", "chairo", "patasca",
+              "menestron")
+THICK_WORDS = ("segundo", "pure", "papilla", "aplastado", "espeso", "picado", "tortilla", "guiso", "saltado",
+               "mazamorra", "estofado", "a la brasa", "frito", "asado", "tallarin", "con arroz", "arroz con")
 QUECHUA = ("yawar", "wallpa", "aycha", "kinwa", "hawas", "runtu", "challwa", "quwi", "mikhun", "mikhurqan", "huk", "iskay")
 STOP = set("de la el los las y en a un una que se por con del al es hay mi su lo le para no muy "
            "cuando como cual cuales donde quien cuanto cuanta cuantos cuantas "   # palabras de pregunta
            "quiero puedo debo tengo hago hacer esta estoy".split())              # verbos que no dicen el tema
+
+
+def _starts_word(text: str, words: tuple[str, ...]) -> bool:
+    """Alguna palabra aparece al inicio de una palabra del texto ('sopas' sí; 'pasado' no es 'asado')."""
+    return any(re.search(r"(?<![a-z])" + re.escape(w), text) for w in words)
 
 
 def norm(t: str) -> str:
@@ -49,14 +56,14 @@ class LocalPlateAnalyzer(PlateAnalyzer):
         found: dict[str, DetectedFood] = {}
         taken = [False] * len(text)
         for s, f in syn:
-            for m in re.finditer(r"(?<![a-z])" + re.escape(s) + r"(?:wan|ta|pi|cha|kuna|manta|lla)?(?![a-z])", text):
+            for m in re.finditer(r"(?<![a-z])" + re.escape(s) + r"(?:e?s)?(?:wan|ta|pi|cha|kuna|manta|lla)?(?![a-z])", text):
                 if any(taken[m.start():m.end()]) or f.id in found:
                     continue
                 for i in range(m.start(), m.end()):
                     taken[i] = True
                 found[f.id] = DetectedFood(f.id, self._grams(text[:m.start()], f), 0.75)
-        consistency = ("sopa" if any(w in text for w in SOUP_WORDS)
-                       else "espesa" if any(w in text for w in THICK_WORDS) else "desconocida")
+        consistency = ("sopa" if _starts_word(text, SOUP_WORDS)
+                       else "espesa" if _starts_word(text, THICK_WORDS) else "desconocida")
         words = [w for w in re.findall(r"[a-z]+", text) if w not in STOP]
         coverage = min(1.0, len(found) * 2.5 / max(1, len(words)))
         conf = round(min(0.85, 0.45 + 0.4 * coverage), 2) if found else 0.25

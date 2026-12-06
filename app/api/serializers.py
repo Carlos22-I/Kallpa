@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from ..domain.models import Child, HbReading, Meal, VisitRoute
 from ..domain.services.hemoglobin import HbClassification
+from ..domain.services.nutrition import meal_verdict
 
 HB_ES = {"sin_dato": "Sin dosaje", "sin_anemia": "Sin anemia", "leve": "Anemia leve",
          "moderada": "Anemia moderada", "severa": "Anemia severa"}
@@ -51,7 +52,8 @@ def meal_dto(m: Meal) -> dict:
             "alimentos": [{"id": i.food_id, "nombre": i.name, "gramos": i.grams, "hierro_mg": i.iron_mg,
                            "origen_animal": i.heme} for i in m.items],
             "hierro_total_mg": m.total_iron_mg, "hierro_hemo_mg": m.heme_iron_mg,
-            "hierro_absorbible_mg": m.absorbable_iron_mg, "puntaje": m.score, "razones": m.reasons,
+            "hierro_absorbible_mg": m.absorbable_iron_mg, "puntaje": m.score,
+            "veredicto": meal_verdict(m.score, bool(m.items)), "razones": m.reasons,
             "consejos": m.tips, "confianza": m.confidence, "proveedor": m.provider, "estado": m.status.value}
 
 
