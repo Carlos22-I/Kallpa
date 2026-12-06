@@ -110,6 +110,12 @@ try {
   await viewport(412, 915, true);
   await go(`${BASE}/?codigo=K-DEMO1`);
   await waitFor(`!document.getElementById("v-app").hidden`, 20000, "app familiar");
+  await sleep(500);
+  await shot("08-app-familia-inicio.png");
+  await ev(`document.querySelector('#tabs [data-tab="suplemento"]').click()`);
+  await sleep(400);
+  await shot("09-app-familia-suplemento.png");
+  await ev(`document.querySelector('#tabs [data-tab="foto"]').click()`);
   const { root } = await send("DOM.getDocument");
   const { nodeId } = await send("DOM.querySelector", { nodeId: root.nodeId, selector: "#foto" });
   await send("DOM.setFileInputFiles", { nodeId, files: [resolve(FOTO)] });
