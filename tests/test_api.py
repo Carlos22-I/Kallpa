@@ -46,7 +46,7 @@ def test_validaciones_comida(client, family):
     assert bad.status_code == 400
 
 
-def test_foto_sin_exif(client, family, cfg, jpeg_with_exif):
+def test_foto_sin_exif(client, family, cfg, jpeg_with_exif, vision):
     r = meal(client, family, photo=jpeg_with_exif)
     assert r.status_code == 201
     # Se lee por la URL pública: funciona igual si la foto está en disco (SQLite) o en la base (PostgreSQL)
@@ -55,6 +55,24 @@ def test_foto_sin_exif(client, family, cfg, jpeg_with_exif):
     assert not Image.open(io.BytesIO(img.data)).getexif()
     assert client.get("/uploads/../../etc/passwd").status_code == 404
     assert client.get("/uploads/noexiste.jpg").status_code == 404
+
+
+def test_foto_que_no_revisó_una_ia_con_visión_no_se_guarda(client, family, jpeg_with_exif):
+    # Respaldo local: no ve la imagen, así que no sabe si hay un documento o una persona.
+    r = meal(client, family, photo=jpeg_with_exif)
+    assert r.status_code == 201 and r.json["foto"] is None and r.json["hierro_total_mg"] > 0
+
+
+def test_foto_que_no_es_comida_no_se_guarda(client, family, jpeg_with_exif, vision):
+    vision(is_food_photo=False)           # p. ej., la foto de un DNI
+    r = meal(client, family, photo=jpeg_with_exif)
+    assert r.status_code == 201 and r.json["foto"] is None and r.json["estado"] == "revisar"
+
+
+def test_foto_con_persona_se_descarta(client, family, jpeg_with_exif, vision):
+    vision(privacy_flags=("persona_visible",))
+    r = meal(client, family, photo=jpeg_with_exif)
+    assert r.json["foto"] is None and r.json["estado"] == "descartada_privacidad"
 
 
 def test_suplemento_con_molestia_genera_alerta(client, family):
@@ -107,3 +125,14 @@ def test_asistente(client, family):
 
 def test_paginas(client):
     assert b"Kallpa" in client.get("/").data and b"Panel de salud" in client.get("/panel").data
+
+
+def test_portada_y_app_familiar(client):
+    home = client.get("/")
+    assert home.status_code == 200 and "Soy familia" in home.get_data(as_text=True)
+    assert "f-codigo" in client.get("/familia").get_data(as_text=True)
+    # Enlaces antiguos con ?codigo= (Devpost, QR) siguen abriendo la app familiar
+    r = client.get("/?codigo=K-DEMO1")
+    assert r.status_code == 302 and r.headers["Location"].endswith("/familia?codigo=K-DEMO1")
+    for asset in ("/static/js/inicio.js", "/static/img/panel.jpg", "/static/img/hemoglobina.jpg", "/static/img/familia.jpg"):
+        assert client.get(asset).status_code == 200, asset

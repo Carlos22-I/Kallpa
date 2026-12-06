@@ -166,3 +166,23 @@ def test_tabla_de_precios():
     assert price_for("claude-haiku-5-5") == (0.10, 0.50)
     assert price_for("gemini-3.1-flash-lite") == (0.25, 1.50)
     assert price_for("modelo-raro") is None and price_for("x", (1, 2)) == (1, 2)
+
+
+def test_alimentos_nuevos_citan_la_tabla_del_cenan():
+    import json
+    data = json.loads((DATA / "alimentos.json").read_text(encoding="utf-8"))["alimentos"]
+    sourced = [a for a in data if "fuente" in a]
+    assert {"yuca", "lechuga", "pepino", "cebolla", "camote", "choclo", "mote_maiz", "trigo", "cebada", "carnero",
+            "cerdo"} <= {a["id"] for a in sourced}
+    assert all("CENAN" in a["fuente"] and "código" in a["fuente"] for a in sourced)
+    syn = [s for a in data for s in a["sinonimos"]]
+    assert len(syn) == len(set(syn))          # un sinónimo no puede llevar a dos alimentos
+
+
+def test_reconoce_platos_comunes_de_abancay(local):
+    a = local.analyze("sangrecita con yuca sancochada, sarza de cebolla y pepino", None, None, FOODS)
+    assert {"sangrecita", "yuca", "cebolla", "pepino"} <= ids(a)
+    b = local.analyze("mote con queso y una presa de chancho", None, None, FOODS)
+    assert {"mote_maiz", "cerdo", "leche"} <= ids(b)     # el queso sigue contando como lácteo (inhibidor)
+    assert "camote" not in ids(local.analyze("mote", None, None, FOODS))
+    assert "mote_maiz" not in ids(local.analyze("camote", None, None, FOODS))

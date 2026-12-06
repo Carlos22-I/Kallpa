@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kallpa · IA contra la anemia infantil en los Andes</title>
+  <meta name="description" content="Kallpa une a las familias y al establecimiento de salud de Abancay contra la anemia infantil: foto del plato, hierro calculado con la tabla del CENAN, clasificación de la hemoglobina según la NTS 213 y rutas de visita.">
+  <meta name="theme-color" content="#7a1f2b">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body class="landing">
+<header class="top">
+  <a class="brand" href="/"><div class="logo">K</div><div><h1>Kallpa</h1><small>Wawanchikpa kallpan · La fuerza de nuestros niños</small></div></a>
+  <nav><a href="/familia">Familias</a><a href="/panel">Personal de salud</a></nav>
+</header>
+
+<section class="l-hero">
+  <div class="l-wrap l-hero-grid">
+    <div>
+      <p class="l-eyebrow">Abancay, Apurímac · Perú</p>
+      <h2>Inteligencia artificial para que la familia y el establecimiento de salud venzan juntos a la anemia infantil</h2>
+      <p class="l-en">AI against child anemia in the Peruvian Andes</p>
+      <p class="l-lead">En Apurímac, <b>55.8 %</b> de las niñas y niños de 6 a 35 meses tenía anemia en 2023. Casi siempre empieza en el plato, y el establecimiento se entera semanas después.</p>
+      <div class="l-cta">
+        <a class="btn" href="/familia" id="cta-familia">👪 Soy familia</a>
+        <a class="btn l-btn-light" href="/panel">🩺 Soy personal de salud</a>
+      </div>
+      <p class="l-demo">Demo: código familiar <b>K-DEMO1</b>. Datos simulados.</p>
+      <p class="l-status" id="estado" hidden></p>
+    </div>
+    <figure class="l-shot l-shot-phone"><img src="/static/img/familia.jpg" alt="App familiar: resultado de un plato con sangrecita, 85 de 100 puntos" width="420" height="867"></figure>
+  </div>
+</section>
+
+<main class="l-wrap">
+  <section class="l-section">
+    <h2 class="l-h">Cómo funciona</h2>
+    <p class="l-sub">Un solo ciclo que une el hogar con el establecimiento de salud.</p>
+    <ol class="l-steps">
+      <li><span class="l-n">1</span><h3>📸 La familia fotografía el plato</h3>
+        <p>En español o en quechua. La IA reconoce los alimentos y las porciones de un catálogo cerrado de alimentos andinos.</p></li>
+      <li><span class="l-n">2</span><h3>🧮 Kallpa calcula el hierro</h3>
+        <p>Con la Tabla Peruana de Composición de Alimentos, no con la IA. Da un puntaje y consejos concretos: "el té quita el hierro", "agrega 2 cucharadas de sangrecita".</p></li>
+      <li><span class="l-n">3</span><h3>💊 Registra el suplemento</h3>
+        <p>Cada día marca si le dio el hierro y cuenta las molestias. Recibe recetas de la zona según la edad del niño.</p></li>
+      <li><span class="l-n">4</span><h3>🩸 El personal registra la hemoglobina</h3>
+        <p>Kallpa ajusta el valor por la altura y sugiere la clasificación según la NTS 213 del MINSA. La enfermera confirma o corrige.</p></li>
+      <li><span class="l-n">5</span><h3>🗺️ Prioriza y visita</h3>
+        <p>Lista de 0 a 100 con el <b>porqué</b> de cada prioridad, alertas y la ruta de visitas del día optimizada.</p></li>
+    </ol>
+  </section>
+
+  <section class="l-section l-feature">
+    <div>
+      <h2 class="l-h">Apoyo al diagnóstico, no diagnóstico</h2>
+      <p>Abancay está a más de 2 000 m. La norma obliga a restar entre 1.4 y 1.8 g/dL según el sector: un 11.9 que parecía normal en Tamburco es <b>anemia leve</b>.</p>
+      <ul class="l-checks">
+        <li>Tablas 1 y 13 de la RM 429-2024-MINSA, con la regla aplicada a la vista.</li>
+        <li>La IA no clasifica: lo hacen las tablas de la norma, probadas en cada límite.</li>
+        <li>Cada confirmación guarda el valor, el ajuste, la sugerencia, la decisión, el profesional y el motivo.</li>
+      </ul>
+      <a class="btn" href="/panel">Ver el panel de salud</a>
+    </div>
+    <figure class="l-shot"><img src="/static/img/hemoglobina.jpg" alt="Panel: Hb 11.9 menos 1.8 por altura, 10.1 ajustada, anemia leve sugerida" width="620" height="864" loading="lazy"></figure>
+  </section>
+
+  <section class="l-section">
+    <figure class="l-shot l-shot-wide"><img src="/static/img/panel.jpg" alt="Panel de salud: niños priorizados con sus razones y ruta de visitas en el mapa de Abancay" width="960" height="600" loading="lazy"></figure>
+  </section>
+
+  <section class="l-section">
+    <h2 class="l-h">Lo que medimos</h2>
+    <p class="l-sub">Cifras verificables en el repositorio.</p>
+    <div class="l-stats">
+      <div class="card"><div class="v">15/15</div><div class="l">preguntas bien respondidas por el asistente con Gemini (conjunto de evaluación propio)</div></div>
+      <div class="card"><div class="v">0</div><div class="l">respuestas con dosis de suplemento en las tres evaluaciones del asistente</div></div>
+      <div class="card"><div class="v">207</div><div class="l">pruebas automáticas, con SQLite y con PostgreSQL en cada cambio</div></div>
+      <div class="card"><div class="v">53</div><div class="l">alimentos andinos en el catálogo; los nuevos citan su código de la tabla del CENAN</div></div>
+      <div class="card"><div class="v">0</div><div class="l">cifras de hierro inventadas por la IA: solo elige alimentos, el cálculo es trazable</div></div>
+      <div class="card"><div class="v">10</div><div class="l">decisiones de arquitectura documentadas (ADR), con diagramas C4</div></div>
+    </div>
+  </section>
+
+  <section class="l-section l-two">
+    <div class="card l-card">
+      <h2 class="l-h">🔒 Uso responsable</h2>
+      <ul class="l-checks">
+        <li>No diagnostica ni indica dosis: sugiere con la norma y decide el personal de salud.</li>
+        <li>Sin DNI: un código familiar con consentimiento informado.</li>
+        <li>No guarda fotos con personas ni fotos que no sean de comida, y quita los metadatos.</li>
+        <li>La familia puede borrar todos sus datos con su código.</li>
+        <li>Si la IA externa falla, Kallpa sigue funcionando con su modelo local.</li>
+      </ul>
+    </div>
+    <div class="card l-card">
+      <h2 class="l-h">🚀 Próximos pasos</h2>
+      <ol class="l-road">
+        <li><b>Piloto</b> en un establecimiento de Abancay, con nutricionistas que validen el catálogo.</li>
+        <li><b>Cuentas y roles</b> (OIDC): enfermera, nutricionista y jefatura.</li>
+        <li><b>Ficha completa del niño</b> e historial de la conversación con el asistente.</li>
+        <li><b>WhatsApp y SMS</b> para familias con poca conectividad.</li>
+        <li><b>Integración con HIS-MINSA</b> y un modelo de visión propio.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer class="l-foot">
+  <div class="l-wrap">
+    <p><b>Equipo:</b> Carlos Daniel Huachallanqui Olivera · Maria Magdalena Villegas Huamani · Yaison Terry Huamani Carhuaricra</p>
+    <p>Proyecto estudiantil para SLAY HACKS 2026 y el curso de Arquitectura de Software · <a href="https://github.com/Carlos22-I/Kallpa">Código en GitHub</a> · Datos de demostración simulados · Valores nutricionales referenciales</p>
+  </div>
+</footer>
+<script src="/static/js/inicio.js" defer></script>
+</body>
+</html>

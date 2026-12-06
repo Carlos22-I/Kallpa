@@ -35,12 +35,12 @@ In Apurímac, in the Peruvian Andes, **55.8% of children aged 6–35 months had 
 ## How we built it
 - **Hexagonal architecture** (ports & adapters) in Python/Flask with a pure domain, use cases, swappable adapters and a single composition root; 9 ADRs and C4 diagrams.
 - **Rules as data:** the guideline's altitude and threshold tables live in a versioned file that is validated at startup, with tests for every boundary (9.4 vs 9.5 g/dL, 2,499 vs 2,500 m). The classifier is deterministic; **no AI is involved in it**.
-- **"The LLM perceives, the domain computes":** a multimodal LLM (Claude or any OpenAI-compatible model such as Gemini) may only return ids from a **closed catalog of 42 Andean foods** plus grams. We validate that output and compute iron deterministically from a versioned food table, so the model never invents nutrition numbers.
+- **"The LLM perceives, the domain computes":** a multimodal LLM (Claude or any OpenAI-compatible model such as Gemini) may only return ids from a **closed catalog of 53 Andean foods** plus grams. We validate that output and compute iron deterministically from a versioned food table, so the model never invents nutrition numbers.
 - **Resilience:** an LLM client (bridge) behind a provider chain with a **circuit breaker**, falling back to our **local Spanish/Quechua food extractor** that handles Quechua suffixes and quantities such as "iskay cucharadas".
 - **Assistant:** RAG over a curated knowledge base. The offline fallback uses BM25 and then extracts the 1–3 relevant sentences, and a hard rule routes any dose question to "ask your health facility". On 15 real family questions: Gemini 15/15, local fallback 13/15, 0 answers with doses.
 - **Explainable risk scoring**, an exponential-smoothing adherence trend, an age-aware recipe recommender, and nearest-neighbor + 2-opt routing.
 - **Privacy:** family codes instead of national ID numbers, mandatory consent, photos re-encoded without EXIF, and photos showing a person are never stored.
-- 201 automated tests, run in CI against both SQLite and PostgreSQL; Docker; Render + Neon deploy.
+- 207 automated tests, run in CI against both SQLite and PostgreSQL; Docker; Render + Neon deploy.
 
 ## Responsible AI
 **The AI does not diagnose and does not dose.** Kallpa *suggests* the hemoglobin classification with the guideline's own tables, and the nurse makes and signs the decision; the screen says "suggested classification per NTS 213", never "diagnosis". The model's confidence is always shown. The LLM's role is limited to perception, and every number is traceable to a food table that nutritionists can audit. The priority formula is public. Data is minimized and families give consent. Missing records *increase* priority, so families who log less are not left behind.
@@ -53,7 +53,7 @@ In Apurímac, in the Peruvian Andes, **55.8% of children aged 6–35 months had 
 - Building without real patient data: a realistic simulation that we clearly label as simulated.
 
 ## Accomplishments
-A complete working loop: plate → AI → iron → tips → supplement → hemoglobin classification → prioritization → alert → visit route. Clean architecture, 201 tests, bilingual support, and a low-bandwidth design.
+A complete working loop: plate → AI → iron → tips → supplement → hemoglobin classification → prioritization → alert → visit route. Clean architecture, 207 tests, bilingual support, and a low-bandwidth design.
 
 ## What we learned
 In health, the architecture is the safety feature: deciding *what the AI is allowed to decide* mattered more than the model itself. We use AI where it adds value (understanding an Andean plate described in Quechua) and rules where the guideline is already exact (classifying hemoglobin).

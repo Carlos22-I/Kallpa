@@ -100,6 +100,7 @@ class PlateAnalysis:
     confidence: float
     is_food_photo: bool = True
     privacy_flags: tuple[str, ...] = ()     # "persona_visible"
+    image_reviewed: bool = False             # un modelo con visión revisó la foto; sin eso no se guarda
     consistency: str = "desconocida"         # espesa | sopa | desconocida
     note: str = ""
     provider: str = "local"
