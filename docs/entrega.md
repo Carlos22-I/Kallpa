@@ -13,7 +13,7 @@
 | 1 | Nombre y descripción | `docs/devpost.md` | ✅ |
 | 2 | Problema y solución (para quién) | `docs/devpost.md` | ✅ |
 | 3 | Implementación de IA | `docs/devpost.md`, `README.md` | ✅ |
-| 4 | Demo funcional + acceso | `render.yaml`, `docs/despliegue.md` | ✅ https://kallpa-i5fn.onrender.com (Render + Neon, Gemini) |
+| 4 | Demo funcional + acceso | `render.yaml`, `docs/despliegue.md` | ✅ https://kallpa-ieq6.onrender.com (Render + Neon, Gemini) |
 | 5 | Capturas | `docs/capturas/` | 🟨 panel, mapa real y clasificación de Hb listos (`02`, `04`, `05`); falta `01` con una foto real del equipo (`tools/capturas.mjs`) |
 | 6 | Repositorio con instrucciones | `README.md` | ✅ https://github.com/Carlos22-I/Kallpa (público) |
 | 7 | Video de 2 a 4 min | `docs/guion-video.md` | ⬜ grabar |
