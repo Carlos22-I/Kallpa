@@ -125,3 +125,14 @@ def test_asistente(client, family):
 
 def test_paginas(client):
     assert b"Kallpa" in client.get("/").data and b"Panel de salud" in client.get("/panel").data
+
+
+def test_portada_y_app_familiar(client):
+    home = client.get("/")
+    assert home.status_code == 200 and "Soy familia" in home.get_data(as_text=True)
+    assert "f-codigo" in client.get("/familia").get_data(as_text=True)
+    # Enlaces antiguos con ?codigo= (Devpost, QR) siguen abriendo la app familiar
+    r = client.get("/?codigo=K-DEMO1")
+    assert r.status_code == 302 and r.headers["Location"].endswith("/familia?codigo=K-DEMO1")
+    for asset in ("/static/js/inicio.js", "/static/img/panel.jpg", "/static/img/hemoglobina.jpg", "/static/img/familia.jpg"):
+        assert client.get(asset).status_code == 200, asset

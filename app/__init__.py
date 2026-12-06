@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import logging
 
-from flask import Flask, Response, abort, send_from_directory
+from flask import Flask, Response, abort, redirect, request, send_from_directory
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from .application.ports import Clock
@@ -49,6 +49,13 @@ def create_app(cfg: Config | None = None, clock: Clock | None = None) -> Flask:
     app.register_blueprint(panel)
 
     @app.get("/")
+    def home():
+        # Enlaces antiguos (Devpost, QR) con ?codigo= siguen llevando a la app familiar.
+        if request.args.get("codigo"):
+            return redirect(f"/familia?{request.query_string.decode()}", code=302)
+        return send_from_directory(web, "inicio.html")
+
+    @app.get("/familia")
     def index():
         return send_from_directory(web, "index.html")
 
