@@ -2,6 +2,20 @@
 
 **Fecha límite:** lunes 7 de diciembre de 2026, 17:00 (GMT-5). Recomendado: enviar el **domingo 6** (se puede editar hasta la hora límite).
 
+## 0. Pendientes (actualizado el domingo 6/12 por la noche)
+Lo de hoy ya está en `main` y desplegado: ficha del niño con evolución (#43), app familiar con barra inferior y foto como acción principal (#44), capturas y portada nuevas (#45). Desde aquí **solo correcciones de texto** (ver `roadmap.md`).
+
+| # | Pendiente | Quién | Hecho cuando… |
+|---|---|---|---|
+| P1 | **Grabar y subir el video** (F1-6/F1-7) con el guion ya ajustado a la ficha y las pestañas nuevas | Equipo | URL de YouTube "No listado" |
+| P2 | **Devpost:** enlace `kallpa-ieq6`, URL del video, capturas nuevas (`docs/capturas/01`, `07`, `08`) y texto de `devpost.md` | Equipo | Devpost enviado antes del lunes 7/12, 17:00 |
+| P3 | Elegibilidad (§1) y ensayo de la defensa (§5) | Los 3 | Casillas marcadas |
+| P4 | **Después de la entrega:** Carlos cambia `PANEL_TOKEN` en Render (se usó en capturas y quedó en historiales de terminal) | Carlos | Token nuevo; el anterior ya no entra |
+| P5 | Opcional: `ANTHROPIC_API_KEY` en Render para usar Claude antes que Gemini (hoy la IA corre solo con Gemini gratis) | Carlos | `/api/health` lista `claude:…` primero |
+| P6 | Revisar la regla "Preparación espesa (+10)": se aplicó a un pollo a la brasa con ensalada. Es código: va después del 7/12 | — | Issue abierto o regla ajustada con pruebas |
+
+> Render no siempre despliega solo al unir un PR: si a los ~15 min el sitio no cambió, Carlos hace **Manual Deploy → Deploy latest commit**.
+
 ## 1. Elegibilidad
 - [ ] Todos son estudiantes y mayores de edad, y están registrados en el hackatón y agregados al proyecto.
 - [ ] Si para todos es su primera hackatón, postulen al premio de principiantes (US$ 500).
@@ -14,7 +28,7 @@
 | 2 | Problema y solución (para quién) | `docs/devpost.md` | ✅ |
 | 3 | Implementación de IA | `docs/devpost.md`, `README.md` | ✅ |
 | 4 | Demo funcional + acceso | `render.yaml`, `docs/despliegue.md` | ✅ https://kallpa-ieq6.onrender.com (Render + Neon, Gemini) |
-| 5 | Capturas | `docs/capturas/` | 🟨 panel, mapa real y clasificación de Hb listos (`02`, `04`, `05`); falta `01` con una foto real del equipo (`tools/capturas.mjs`) |
+| 5 | Capturas | `docs/capturas/` | ✅ 6/12 con el diseño nuevo: `01` foto real (pollo a la brasa, 82/100 con Gemini), panel, ruta, ficha con evolución, dosaje y app familiar (`tools/capturas.mjs`) |
 | 6 | Repositorio con instrucciones | `README.md` | ✅ https://github.com/Carlos22-I/Kallpa (público) |
 | 7 | Video de 2 a 4 min | `docs/guion-video.md` | ⬜ grabar |
 
@@ -24,7 +38,7 @@ La página muestra dos versiones de los criterios (30/30/20/20 y 25/25/20/15/15)
 | Criterio | Evidencia |
 |---|---|
 | Innovación y creatividad (30 / 25) | Problema crítico de Apurímac; foto del plato con alimentos andinos y quechua; une familia y establecimiento en un solo flujo |
-| Ejecución técnica (30 / 25) | Hexagonal, Bridge + Strategy, circuit breaker, RAG + BM25, priorización, recomendador, 2-opt, 207 pruebas, CI, Docker |
+| Ejecución técnica (30 / 25) | Hexagonal, Bridge + Strategy, circuit breaker, RAG + BM25, priorización, recomendador, 2-opt, 209 pruebas, CI, Docker |
 | Diseño y UX (20 / 15) | Resultado con puntaje, iconos y consejos concretos; registro en 3 pasos; panel accionable |
 | Presentación e impacto (20 / 20) | 55.8 % de anemia; impacto en la adherencia; listo para un piloto; video con un caso real |
 | IA y uso responsable (15) | "La IA percibe, el dominio calcula"; no diagnostica ni dosifica; privacidad; `docs/ia-responsable.md` |

@@ -402,7 +402,7 @@ Coincidencia de sinónimos normalizados (sin tildes, sinónimos más largos prim
 | `tests/test_sesion_panel.py` *(nuevo)* | Ingreso con token, sesión de 8 h, límite exacto de vencimiento, sesión falsificada, una sesión no se renueva a sí misma, cambiar el token invalida las sesiones, bloqueo por IP solo con sesiones falsas |
 | `tests/test_postgres.py` | Adaptador de PostgreSQL con conexión falsa: traducción de marcadores, reintentos, orden de borrado |
 
-`pytest -q` → **207 pruebas, ~4 s, sin red**. El CI de GitHub Actions corre la suite completa **dos veces, con SQLite y con PostgreSQL**.
+`pytest -q` → **209 pruebas, ~4 s, sin red**. El CI de GitHub Actions corre la suite completa **dos veces, con SQLite y con PostgreSQL**.
 
 ---
 
