@@ -20,6 +20,7 @@
 | Información de salud sin respaldo | Los pasajes nuevos de la base de conocimiento citan la sección de la NTS 213; el asistente local muestra la fuente; una prueba verifica que la base no tenga dosis | `conocimiento.md`, `tests/test_asistente.py` |
 | Exceso de confianza en la foto | Confianza visible; estado "revisar" si es baja; la familia puede describir el plato | `LogMeal`, `familia.js` |
 | Personas en la foto | Flag `persona_visible` → la foto no se guarda | `LogMeal` |
+| Foto que no es comida (un documento, por ejemplo) | Si el modelo con visión dice que no es comida, o si ningún modelo con visión la revisó (respaldo local), la foto no se guarda; la comida se registra igual | `LogMeal`, `PlateAnalysis.image_reviewed` |
 | Metadatos (GPS del celular) | Re-codificación sin EXIF | `LocalPhotoStorage` |
 | Signos de alarma | El asistente deriva de inmediato al establecimiento | base de conocimiento |
 | Caída del proveedor | Circuit breaker + respaldo local | `resilient.py` |

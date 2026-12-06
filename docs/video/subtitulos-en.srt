@@ -164,7 +164,7 @@ tables, tested at every threshold.
 35
 00:03:15,618 --> 00:03:19,950
 Hexagonal architecture, a circuit breaker
-and 201 automated tests.
+and 206 automated tests.
 
 36
 00:03:20,000 --> 00:03:23,985
