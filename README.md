@@ -14,6 +14,7 @@ Proyecto para **SLAY HACKS 2026** y el curso de **Arquitectura de Software**.
 
 ![App familiar](docs/capturas/01-app-familia.png)
 ![Panel de salud](docs/capturas/02-panel-salud.png)
+![Ficha del niño: evolución de la hemoglobina, del hierro diario y del suplemento](docs/capturas/07-ficha-evolucion.png)
 ![Apoyo al diagnóstico: hemoglobina ajustada por altura y clasificación sugerida](docs/capturas/04-clasificacion-hb.png)
 
 ---
