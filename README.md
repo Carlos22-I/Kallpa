@@ -39,7 +39,7 @@ Proyecto para **SLAY HACKS 2026** y el curso de **Arquitectura de Software**.
 
 | Componente | Técnica | Para qué |
 |---|---|---|
-| Reconocimiento de alimentos en la foto | **LLM multimodal** (Claude u otro compatible con OpenAI: GPT-4o-mini, Gemini…) restringido a un **catálogo cerrado** de 42 alimentos andinos, con salida JSON validada | Identificar alimentos y gramos servidos al niño, la consistencia (sopa o espesa) y si aparecen personas en la foto |
+| Reconocimiento de alimentos en la foto | **LLM multimodal** (Claude u otro compatible con OpenAI: GPT-4o-mini, Gemini…) restringido a un **catálogo cerrado** de 53 alimentos andinos, con salida JSON validada | Identificar alimentos y gramos servidos al niño, la consistencia (sopa o espesa) y si aparecen personas en la foto |
 | Cálculo nutricional | **Determinista** en el dominio con una tabla de alimentos | El LLM **nunca** inventa cifras de hierro |
 | Respaldo sin internet | Extractor local de alimentos y cantidades en español y quechua (sinónimos, sufijos como *-wan* o *-ta*, "2 cucharadas") | Que la app funcione sin API key, sin saldo o sin señal |
 | Asistente | LLM con **RAG** sobre una base de conocimiento validada; respaldo con **BM25** | Respuestas en español o quechua; nunca da dosis ni diagnósticos |
@@ -48,7 +48,7 @@ Proyecto para **SLAY HACKS 2026** y el curso de **Arquitectura de Software**.
 | Recomendador | Utilidad: hierro que falta − repetición + fuente animal, filtrado por edad | Receta local adecuada para hoy |
 | Ruteo | Vecino más cercano + **2-opt** | Menos horas caminando entre visitas |
 
-**Uso responsable:** Kallpa **no diagnostica ni indica dosis** (eso lo hace el establecimiento). La IA solo percibe y el cálculo es trazable. Se muestra la confianza. Las fotos con personas **no se guardan** y el resto se re-codifica sin EXIF. Se usa un código familiar (sin DNI) con consentimiento informado. Ver [`docs/ia-responsable.md`](docs/ia-responsable.md).
+**Uso responsable:** Kallpa **no diagnostica ni indica dosis** (eso lo hace el establecimiento). La IA solo percibe y el cálculo es trazable. Se muestra la confianza. Las fotos con personas, o que no son de comida, **no se guardan**, y el resto se re-codifica sin EXIF. Se usa un código familiar (sin DNI) con consentimiento informado. Ver [`docs/ia-responsable.md`](docs/ia-responsable.md).
 
 ## Arquitectura
 
@@ -63,7 +63,7 @@ app/
 └── container.py     # Raíz de composición
 web/                 # App familiar y panel (HTML/JS sin build)
 data/                # Catálogo de alimentos, recetas, base de conocimiento, sectores
-tests/               # 201 pruebas
+tests/               # 206 pruebas
 docs/                # Visión, hoja de ruta, arquitectura (C4), 9 ADRs, IA responsable, Devpost, guion de video
 ```
 
