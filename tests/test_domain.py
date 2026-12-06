@@ -1,11 +1,14 @@
+import json
 import re
 from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 
 from app.domain.models import Child, DetectedFood, Food, GeoPoint, HbStatus, Meal, SupplementLog, local_date
-from app.domain.services.nutrition import TIP_SWAP, TIP_UNDER_6, build_items, evaluate_meal, meal_verdict
-from app.domain.services.recommender import recommend
+from app.domain.services.nutrition import (TIP_NO_OFFAL, TIP_UNDER_6, build_items, evaluate_meal, meal_verdict,
+                                           rich_suggestion)
+from app.domain.services.recommender import main_source, recipe_iron, recommend
 from app.domain.services.risk import adherence, adherence_trend, score_child
 from app.domain.services.routing import plan_visits
 
@@ -149,7 +152,7 @@ def test_pollo_a_la_brasa_con_ensalada_no_dice_preparacion_espesa():
     assert ev["score"] == 82
     assert not any("estómago" in r for r in ev["reasons"])
     assert any(r.startswith("Es un segundo, puré o papilla, no una sopa") for r in ev["reasons"])
-    assert ev["tips"][0] == TIP_SWAP
+    assert ev["tips"][0] == "Para más hierro, suma 2 cucharadas de hígado de pollo o sangrecita al plato."
     assert meal_verdict(ev["score"]) == "Buen plato, puede tener más hierro"
 
 
@@ -168,7 +171,7 @@ def test_las_razones_suman_el_puntaje(pares, cons):
 def test_consejos_ordenados_por_lo_que_mas_suma():
     ev = plato(("arroz", 80), ("te", 150), cons="sopa")
     assert ev["tips"][0].startswith("Agrega 2 cucharadas")          # +25 y más cobertura
-    assert len(ev["tips"]) == 3 and TIP_SWAP not in ev["tips"]
+    assert len(ev["tips"]) == 3 and TIP_NO_OFFAL not in ev["tips"]      # el de menos puntos queda fuera
 
 
 def test_inhibidor_dice_lo_que_se_tomo():
@@ -228,3 +231,76 @@ def test_veredicto_por_puntaje():
     assert [meal_verdict(s) for s in (95, 82, 50, 10)] == [
         "¡Excelente plato con hierro!", "Buen plato, puede tener más hierro", "Le falta hierro", "Muy poco hierro"]
     assert meal_verdict(0, has_items=False) == "No se reconocieron alimentos"
+
+
+# --- Sin sesgo hacia un solo alimento: sugerencias según el plato y que rotan ---
+def test_sugerencia_va_con_lo_que_hay_en_el_plato():
+    assert rich_suggestion({"pollo", "papa"}) == "hígado de pollo o sangrecita"
+    assert rich_suggestion({"carne_res"}) == "bazo, hígado o bofe de res"
+    assert "menestras" in rich_suggestion({"lentejas", "arroz"})
+
+
+def test_sugerencia_rota_y_no_es_siempre_sangrecita():
+    vistas = {rich_suggestion({"arroz"}, dia) for dia in range(6)}
+    assert len(vistas) == 6
+    assert sum("sangrecita" in v for v in vistas) == 2                 # 2 de 6 días, no siempre
+    assert "sangrecita" not in rich_suggestion({"sangrecita"}, 0)      # no sugiere lo que ya comió
+
+
+def test_sin_fuente_animal_ofrece_alternativa_sin_menudencias():
+    ev = plato(("papa", 100), ("naranja", 100))
+    assert TIP_NO_OFFAL in ev["tips"]
+
+
+# --- Recetas: variadas, explicadas y con datos válidos ---
+RECETAS = json.loads((Path(__file__).resolve().parent.parent / "data" / "recetas.json").read_text(encoding="utf-8"))["recetas"]
+ALIMENTOS = {a["id"] for a in json.loads((Path(__file__).resolve().parent.parent / "data" / "alimentos.json")
+                                         .read_text(encoding="utf-8"))["alimentos"]}
+
+
+def test_recetas_usan_alimentos_del_catalogo():
+    assert len(RECETAS) >= 20 and len({r["id"] for r in RECETAS}) == len(RECETAS)
+    for r in RECETAS:
+        assert set(r["ingredientes"]) <= ALIMENTOS and r["acompanar"] in ALIMENTOS, r["id"]
+
+
+@pytest.fixture(scope="module")
+def catalogo():
+    from app.infrastructure.adapters import JsonFoodCatalog
+    data = Path(__file__).resolve().parent.parent / "data"
+    return JsonFoodCatalog(data / "alimentos.json", data / "recetas.json").by_id()
+
+
+def test_recetas_no_repiten_fuente_de_hierro(catalogo):
+    out = recommend(RECETAS, catalogo, 18, 5.0, set(), k=4)
+    fuentes = [main_source(r, catalogo) for r in out]
+    assert len(set(fuentes)) == 4 and all(r["motivo"] for r in out)
+
+
+def test_recetas_cambian_segun_el_dia(catalogo):
+    listas = {tuple(r["id"] for r in recommend(RECETAS, catalogo, 18, 5.0, set(), day=d)) for d in range(10)}
+    assert len(listas) >= 3
+
+
+def test_recetas_evitan_lo_que_repitio_en_la_semana(catalogo):
+    base = recommend(RECETAS, catalogo, 18, 5.0, set(), day=1)
+    top = main_source(base[0], catalogo)
+    otra = recommend(RECETAS, catalogo, 18, 5.0, set(), day=1, eaten_week={top: 5})
+    assert main_source(otra[0], catalogo) != top
+    assert any(r["motivo"].startswith("Esta semana no comió") for r in otra)
+
+
+def test_recetas_respetan_edad(catalogo):
+    for r in recommend(RECETAS, catalogo, 7, 5.0, set(), k=10):
+        assert r["edad_min_meses"] <= 7
+
+
+def test_recetas_incluyen_una_sin_menudencias(catalogo):
+    for d in range(7):
+        out = recommend(RECETAS, catalogo, 18, 5.0, set(), day=d)
+        assert any(catalogo[main_source(r, catalogo)].group != "animal_hierro" for r in out)
+
+
+def test_motivo_de_la_semana_solo_con_historial(catalogo):
+    nuevos = recommend(RECETAS, catalogo, 18, 7.0, set(), day=3)
+    assert not any(r["motivo"].startswith("Esta semana") for r in nuevos)

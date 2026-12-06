@@ -28,10 +28,19 @@ RICH_PORTION_G = 30         # 2 cucharadas de sangrecita, bazo, hígado o bofe
 PTS_COVER, PTS_RICH, PTS_ANIMAL, PTS_VIT_C, PTS_THICK, PTS_UNKNOWN = 50, 25, 12, 15, 10, 5
 PEN_INHIBITOR, PEN_SUGARY = 15, 5
 
-TIP_RICH = "Agrega 2 cucharadas de un alimento de origen animal rico en hierro (sangrecita, bazo, hígado, bofe)."
-TIP_SWAP = "Cambia o suma 2 cucharadas de sangrecita, bazo, hígado o bofe: tienen mucho más hierro."
-TIP_EGG = ("El huevo es nutritivo, pero su hierro se absorbe poco: suma 2 cucharadas de sangrecita, bazo, "
-           "hígado o bofe.")
+# Qué alimento rico en hierro sugerir: primero, uno que vaya con lo que ya hay en el plato (se compra
+# o se cocina junto); si no hay pista, rota cada día para no recomendar siempre lo mismo.
+PAIRINGS: tuple[tuple[tuple[str, ...], str], ...] = (
+    (("pollo",), "hígado de pollo o sangrecita"),
+    (("carne_res", "corazon", "charqui"), "bazo, hígado o bofe de res"),
+    (("alpaca", "carnero", "cerdo", "cuy"), "hígado o riñón"),
+    (("pescado", "trucha"), "hígado o sangrecita"),
+    (("lentejas", "frijol", "habas", "arveja"), "hígado o sangrecita, que van bien con las menestras"),
+)
+RICH_ROTATION = (("sangrecita", "sangrecita"), ("bazo", "bazo"), ("higado_pollo", "hígado de pollo"),
+                 ("bofe", "bofe"), ("higado_res", "hígado de res"), ("rinon", "riñón"))
+TIP_NO_OFFAL = ("Si no le gustan las menudencias, la carne de res, la alpaca, el charqui o el cuy también tienen "
+                "hierro de origen animal.")
 TIP_VIT_C = "Acompaña con naranja, mandarina, papaya, tuna o unas gotas de limón."
 TIP_SOUP = "Prefiere segundos o papillas espesas; las sopas llenan pero alimentan poco."
 TIP_SUGARY = "Cambia la gaseosa por agua o un refresco natural de naranja o limón, que además ayuda a absorber el hierro."
@@ -61,8 +70,18 @@ def _inhibitor_phrase(foods: list[Food]) -> tuple[str, str]:
     return said, give
 
 
+def rich_suggestion(food_ids: set[str], rotation: int = 0) -> str:
+    """'hígado de pollo o sangrecita' si hay pollo; si no hay pista, dos alimentos que rotan cada día."""
+    for ids, text in PAIRINGS:
+        if food_ids & set(ids):
+            return text
+    options = [name for fid, name in RICH_ROTATION if fid not in food_ids]
+    first = rotation % len(options)
+    return f"{options[first]} o {options[(first + 1) % len(options)]}"
+
+
 def evaluate_meal(items: list[MealItem], catalog: Mapping[str, Food], daily_reference_mg: float,
-                  consistency: str = "desconocida", age_months: int | None = None) -> dict:
+                  consistency: str = "desconocida", age_months: int | None = None, rotation: int = 0) -> dict:
     foods = {i.food_id: catalog[i.food_id] for i in items if i.food_id in catalog}
     total = sum(i.iron_mg for i in items)
     heme = sum(i.iron_mg for i in items if i.heme)
@@ -72,6 +91,8 @@ def evaluate_meal(items: list[MealItem], catalog: Mapping[str, Food], daily_refe
     sugary = any(f.sugary for f in foods.values())
     rich_g = sum(i.grams for i in items if i.food_id in foods and foods[i.food_id].group == "animal_hierro")
     egg_only = not heme and any(f.group == "animal" for f in foods.values())
+    rich_ids = {fid for fid, f in foods.items() if f.group == "animal_hierro"}
+    suggest = rich_suggestion(set(foods) if not rich_ids else rich_ids, rotation)
 
     nonheme_abs = NONHEME_ABSORPTION * (VIT_C_BOOST if has_c else 1) * (INHIBITOR_FACTOR if inhibitors else 1)
     absorbable = heme * HEME_ABSORPTION * (INHIBITOR_FACTOR if inhibitors else 1) + nonheme * nonheme_abs
@@ -95,15 +116,20 @@ def evaluate_meal(items: list[MealItem], catalog: Mapping[str, Food], daily_refe
             tips.append((missing_cover, "Sube a 2 cucharadas (unos 30 g) el alimento de origen animal: "
                                         "es lo que más hierro le da al plato."))
         elif missing_cover:
-            tips.append((missing_cover, "Para su edad aún le falta hierro: sirve un poco más o alterna con "
-                                        "sangrecita o bazo, que tienen más hierro."))
+            tips.append((missing_cover, f"Para su edad aún le falta hierro: sirve un poco más u otro día "
+                                        f"alterna con {suggest}."))
     elif heme > 0:
         s_animal = PTS_ANIMAL
         reasons.append(f"Incluye un alimento de origen animal (+{PTS_ANIMAL})")
-        tips.append((PTS_RICH - PTS_ANIMAL + missing_cover, TIP_SWAP))
+        tips.append((PTS_RICH - PTS_ANIMAL + missing_cover,
+                     f"Para más hierro, suma 2 cucharadas de {suggest} al plato."))
     else:
         s_animal = 0
-        tips.append((PTS_RICH + missing_cover, TIP_EGG if egg_only else TIP_RICH))
+        tips.append((PTS_RICH + missing_cover,
+                     f"El huevo es nutritivo, pero su hierro se absorbe poco: suma 2 cucharadas de {suggest}."
+                     if egg_only else
+                     f"Agrega 2 cucharadas de {suggest}: el hierro de origen animal es el que mejor se aprovecha."))
+        tips.append((0.4, TIP_NO_OFFAL))
 
     # 3) Vitamina C (15 pts)
     if has_c:

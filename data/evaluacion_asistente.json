@@ -30,6 +30,10 @@
     {"id": 14, "tema": "altura", "pregunta": "en la posta me dijeron que le bajan 1.4 a la hemoglobina, ¿por qué?",
      "esperado": ["altura", "zonas altas"]},
     {"id": 15, "tema": "quechua", "pregunta": "sangrecita wawaypaq allinchu?",
-     "esperado": ["sangrecita", "origen animal", "hierro"]}
+     "esperado": ["sangrecita", "origen animal", "hierro"]},
+    {"id": 16, "tema": "variedad", "pregunta": "mi hijo no come menudencias, ¿qué más le doy?",
+     "esperado": ["carne de res", "alpaca"]},
+    {"id": 17, "tema": "variedad", "pregunta": "a mi wawa no le gusta la sangrecita",
+     "esperado": ["mezclala", "bazo"]}
   ]
 }

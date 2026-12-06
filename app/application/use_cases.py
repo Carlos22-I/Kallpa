@@ -174,7 +174,7 @@ class LogMeal:
         items = build_items(analysis.foods, cat)
         today = self.clock.today()
         ev = evaluate_meal(items, cat, child.daily_iron_reference_mg(today), analysis.consistency,
-                           child.age_months(today))
+                           child.age_months(today), rotation=today.toordinal())
 
         photo_path = None
         status = MealStatus.REGISTRADA
@@ -238,8 +238,15 @@ class GetFamilySummary:
         ref = child.daily_iron_reference_mg(today)
         adh, since = adherence(logs, today)
         eaten = {i.food_id for m in todays for i in m.items}
+        week_days: dict[str, set[date]] = {}        # alimento → días de la última semana en que lo comió
+        for m in counted:
+            d = local_date(m.created_at)
+            if (today - d).days < 7:
+                for i in m.items:
+                    week_days.setdefault(i.food_id, set()).add(d)
         recs = recommend(self.catalog.recipes(), self.catalog.by_id(), child.age_months(today),
-                         max(0.0, ref - iron_today), eaten)
+                         max(0.0, ref - iron_today), eaten, eaten_week={f: len(d) for f, d in week_days.items()},
+                         day=today.toordinal(), on_treatment=child.on_treatment)
         week = []
         for i in range(6, -1, -1):
             d = today - timedelta(days=i)

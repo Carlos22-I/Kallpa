@@ -4,6 +4,8 @@ Alimentos ricos en hierro: los de origen animal tienen el hierro que mejor se ap
 
 Menestras, quinua, kiwicha y verduras verdes: también tienen hierro, pero el cuerpo lo aprovecha menos. Mejóralo dándolos junto con un alimento de origen animal y con una fruta rica en vitamina C como naranja, mandarina, papaya, piña, aguaymanto, tuna o limón.
 
+Si no le gustan las menudencias o la sangrecita: no hay un solo alimento obligatorio; si no come menudencias, dale carne de res, de alpaca, charqui, cuy o pescado, que también tienen hierro de origen animal. Entre las menudencias, el bazo tiene casi tanto hierro como la sangrecita, y el hígado, el bofe y el riñón también son ricos en hierro. Si no le gusta la sangrecita u otra menudencia, mézclala picada o aplastada en el puré, la tortilla o el arroz, empieza con poca cantidad y ofrécela varias veces sin obligarlo. Cambiar de alimento durante la semana también ayuda.
+
 Lo que quita el hierro: el té, el café, el mate y las infusiones tomadas con la comida reducen la absorción del hierro. Dalas lejos de las comidas, mejor no en niños pequeños. La leche junto con el almuerzo también reduce un poco su aprovechamiento.
 
 Comidas espesas, no sopas: el niño pequeño tiene el estómago chico. Las sopas y caldos llenan pero alimentan poco. Dale preparaciones espesas como purés, papillas o segundos aplastados.
@@ -20,7 +22,7 @@ Controles: lleva a tu niño a sus controles de crecimiento y desarrollo (CRED) y
 
 Lavado de manos y agua segura: lava tus manos con agua y jabón antes de preparar los alimentos y del niño antes de comer. Hierve el agua. Los parásitos y las diarreas también causan anemia; pregunta en el establecimiento por la desparasitación.
 
-Mitos: la beterraga y la alfalfa no curan la anemia, tienen poco hierro aprovechable. El caldo de hígado no sirve si no se come el hígado: el hierro está en la presa, no en el agua.
+Mitos: la beterraga (betarraga) y la alfalfa no curan la anemia, tienen poco hierro aprovechable. El caldo de hígado no sirve si no se come el hígado: el hierro está en la presa, no en el agua.
 
 Embarazo: las gestantes también deben consumir alimentos ricos en hierro y tomar el suplemento que les entregue el establecimiento de salud. Un bebé que nace de una mamá con anemia tiene más riesgo de anemia.
 
