@@ -180,8 +180,10 @@ class LogMeal:
         if photo and analysis.privacy_flags:
             status = MealStatus.DESCARTADA_PRIVACIDAD  # no se guarda una foto con personas
             self.bus.publish(PhotoDiscardedForPrivacy(child_id=child.id))
-        elif photo:
+        elif photo and analysis.image_reviewed and analysis.is_food_photo:
             photo_path = self.photos.save(photo, mime or "image/jpeg")
+        # Si no es comida (un documento, por ejemplo) o ningún modelo con visión la revisó (respaldo local),
+        # la foto no se guarda: podría tener datos personales. La comida se registra igual.
         if status == MealStatus.REGISTRADA and (analysis.confidence < self.settings.review_threshold
                                                  or not analysis.is_food_photo):
             status = MealStatus.REVISAR
