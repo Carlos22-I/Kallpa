@@ -105,7 +105,8 @@
     }).join("");
     $("recetas").innerHTML = data.recetas.map((r) => `
       <div class="recipe"><b>${esc(r.nombre)}</b> <span class="pill">~${r.hierro_mg} mg de hierro</span> <span class="pill sev-1">desde ${r.edad_min_meses} meses</span>
-        <div class="muted" style="margin:4px 0">${esc(r.ingredientes_nombres.join(", "))} · acompaña con ${esc(r.acompanar_nombre)}</div>
+        ${r.motivo ? `<div class="why" style="margin:4px 0;font-size:14px">💡 ${esc(r.motivo)}</div>` : ""}
+        <div class="muted" style="margin:4px 0">${esc(r.ingredientes_nombres.join(", "))}${r.acompanar_nombre ? ` · acompaña con ${esc(r.acompanar_nombre.toLowerCase())}` : ""}</div>
         <div style="font-size:14px">${esc(r.pasos)}</div></div>`).join("") || '<p class="muted">Sin recetas para esta edad.</p>';
   }
 
