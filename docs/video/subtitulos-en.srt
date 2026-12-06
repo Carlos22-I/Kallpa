@@ -1,0 +1,192 @@
+1
+00:00:00,000 --> 00:00:07,621
+In Apurímac, more than half of children
+aged 6 to 35 months have anemia.
+
+2
+00:00:07,671 --> 00:00:15,110
+It's not just a number: it affects
+their brain, learning and defenses.
+
+3
+00:00:15,160 --> 00:00:19,950
+And it almost always starts on the plate.
+
+4
+00:00:20,000 --> 00:00:26,363
+Meet Kallpa, which means
+"strength" in Quechua.
+
+5
+00:00:26,413 --> 00:00:34,950
+AI so that families and the health
+center can beat anemia together.
+
+6
+00:00:35,000 --> 00:00:40,777
+A mother takes a photo
+of her daughter's lunch.
+
+7
+00:00:40,827 --> 00:00:46,407
+The AI recognizes the foods
+and the portions,
+
+8
+00:00:46,457 --> 00:00:53,617
+and Kallpa calculates the iron
+with a food composition table.
+
+9
+00:00:53,667 --> 00:01:00,333
+It tells her how good the meal is
+and how to improve it:
+
+10
+00:01:00,383 --> 00:01:04,876
+for example, that tea
+blocks iron,
+
+11
+00:01:04,926 --> 00:01:11,790
+or that two spoonfuls of sangrecita
+(cooked chicken blood)
+
+12
+00:01:11,840 --> 00:01:14,950
+make the difference.
+
+13
+00:01:15,000 --> 00:01:19,252
+It also works in Quechua,
+
+14
+00:01:19,302 --> 00:01:29,950
+and even without internet for the AI,
+Kallpa keeps working with its local model.
+
+15
+00:01:30,000 --> 00:01:36,514
+Every day she marks whether
+she gave the supplement.
+
+16
+00:01:36,564 --> 00:01:41,745
+If there are side effects, she says so,
+
+17
+00:01:41,795 --> 00:01:49,950
+and Kallpa suggests recipes with local
+foods for her daughter's age.
+
+18
+00:01:50,000 --> 00:01:54,659
+At the health center,
+the nurse records the hemoglobin.
+
+19
+00:01:54,709 --> 00:01:59,508
+Abancay is more than
+two thousand meters above sea level,
+
+20
+00:01:59,558 --> 00:02:05,412
+and Peru's national guideline requires
+adjusting the value for altitude:
+
+21
+00:02:05,462 --> 00:02:07,731
+here we subtract 1.8.
+
+22
+00:02:07,781 --> 00:02:11,526
+An 11.9 that looked normal
+is mild anemia.
+
+23
+00:02:11,576 --> 00:02:16,727
+Kallpa suggests the classification
+with the guideline's tables
+
+24
+00:02:16,777 --> 00:02:20,944
+and shows the rule;
+the decision is the nurse's,
+
+25
+00:02:20,994 --> 00:02:24,950
+who confirms it or corrects it
+with a reason.
+
+26
+00:02:25,000 --> 00:02:33,142
+Then she sees the children
+prioritized from 0 to 100, and why:
+
+27
+00:02:33,192 --> 00:02:41,998
+moderate anemia, five days without
+the supplement, overdue check-up.
+
+28
+00:02:42,048 --> 00:02:51,075
+She gets alerts and, with one click,
+plans the day's home-visit route,
+
+29
+00:02:51,125 --> 00:02:54,950
+walking a quarter less.
+
+30
+00:02:55,000 --> 00:02:59,557
+Under the hood, one key rule:
+the AI perceives, the system calculates.
+
+31
+00:02:59,607 --> 00:03:03,265
+The model only recognizes foods
+from a closed catalog;
+
+32
+00:03:03,315 --> 00:03:07,928
+the numbers come from an auditable table,
+so it never makes up figures.
+
+33
+00:03:07,978 --> 00:03:10,961
+And hemoglobin is not classified by an AI:
+
+34
+00:03:11,011 --> 00:03:15,568
+it is classified by the guideline's
+tables, tested at every threshold.
+
+35
+00:03:15,618 --> 00:03:19,950
+Hexagonal architecture, a circuit breaker
+and 201 automated tests.
+
+36
+00:03:20,000 --> 00:03:23,985
+The AI does not diagnose
+or prescribe doses:
+
+37
+00:03:24,035 --> 00:03:29,748
+the system suggests based on
+the guideline, and health staff decide.
+
+38
+00:03:29,798 --> 00:03:35,440
+It protects privacy: no national ID,
+no photos with people in them,
+
+39
+00:03:35,490 --> 00:03:40,195
+and families can delete their data
+whenever they want.
+
+40
+00:03:40,245 --> 00:03:44,950
+Wawanchikpa kallpan:
+for the strength of our children.
