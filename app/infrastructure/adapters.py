@@ -24,7 +24,8 @@ class JsonFoodCatalog(FoodCatalog):
     def __init__(self, foods_path: Path, recipes_path: Path):
         data = json.loads(foods_path.read_text(encoding="utf-8"))
         self._foods = [Food(a["id"], a["nombre"], tuple(a["sinonimos"]), a["hierro_100g"], a["hemo"], a["grupo"],
-                            a["porcion_g"], a.get("vitamina_c", False), a.get("inhibidor", False))
+                            a["porcion_g"], a.get("vitamina_c", False), a.get("inhibidor", False),
+                            a.get("azucarada", False))
                        for a in data["alimentos"]]
         self._by_id = {f.id: f for f in self._foods}
         self._recipes = json.loads(recipes_path.read_text(encoding="utf-8"))["recetas"]

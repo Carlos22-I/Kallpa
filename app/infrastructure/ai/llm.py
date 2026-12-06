@@ -195,12 +195,13 @@ Responde ÚNICAMENTE un JSON:
 {
   "is_food_photo": boolean,                     // false si la imagen no es comida
   "foods": [{"id": "<id del catálogo>", "grams": número, "confidence": 0-1}],
-  "consistency": "espesa|sopa|desconocida",     // segundo/papilla vs sopa/caldo
+  "consistency": "espesa|sopa|desconocida",     // espesa = segundo, puré, papilla o mazamorra; sopa = sopa, caldo, chupe o lawa (aunque tenga presas)
   "privacy_flags": ["persona_visible"] si aparece una cara o persona identificable, si no [],
   "confidence": 0-1,                            // honesta: baja si la foto es borrosa o ambigua
   "language": "es|qu|mixto",
   "note": "frase corta en español para la familia si la foto no sirve; si no, vacío"
 }
+Incluye también las bebidas que se ven junto al plato (té, mate, leche, gaseosa).
 No calcules hierro ni des consejos médicos. No inventes alimentos que no se ven.
 
 CATÁLOGO (id: nombre):
