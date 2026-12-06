@@ -25,24 +25,26 @@
 | Signos de alarma | El asistente deriva de inmediato al establecimiento | base de conocimiento |
 | Caída del proveedor | Circuit breaker + respaldo local | `resilient.py` |
 | Decisiones opacas | Prioridad con fórmula pública y razones | `risk.py` |
-| Exclusión lingüística | Quechua chanka y cusqueño en texto (sufijos combinados) y en el asistente; las respuestas fijas siguen en castellano (ver §4.1) | `local.py`, prompts |
+| Exclusión lingüística | Quechua chanka y cusqueño en texto (sufijos combinados) y en el asistente; modo **Runasimi** en la app familiar (pantallas, consejos y recetas); lo médico queda en castellano (ver §4.1) | `local.py`, prompts, `runasimi.py`, `i18n.js` |
 | Culpabilizar a la familia | Mensajes en positivo ("para mejorar", "¡excelente plato!"); las alertas van al personal, no a terceros | frontend |
 
 ## 4. Equidad
 - Las familias sin smartphone o con baja alfabetización pueden quedar fuera. Mitigación: uso asistido por el actor social durante la visita y evolución a WhatsApp y audio.
 - Sesgo de registro: quien no registra no es "quien está bien". Por eso "sin registros" **suma** prioridad, no la resta.
 
-### 4.1 Quechua: qué está listo y qué falta (revisado el 6/12)
+### 4.1 Quechua: qué está listo y qué falta (revisado el 6/12, modo Runasimi)
 | Parte | Estado |
 |---|---|
 | Describir el plato en quechua | ✅ Reconoce alimentos con sufijos combinados (*naranja-ta-pas*, *kinwa-ta-wan*, *papa-cha-kuna-ta*), cantidades (*iskay cuchara*) y la escritura chanka (*mikun*) y cusqueña (*mikhun*). Los sufijos solo se aplican a palabras de 4+ letras para no confundir castellano ("teta" no es té). |
 | Foto del plato | ✅ No depende del idioma. |
 | Asistente con IA (Gemini) | ✅ El prompt le pide responder en el idioma de la persona. ⚠️ La calidad del quechua generado no se ha validado con hablantes. |
-| Asistente sin IA (respaldo local) | ⚠️ Entiende preguntas en quechua (*hampi*, *ismun yana*, *mikuna*…) pero **responde en castellano**: la base de conocimiento está en castellano. |
-| Resultado del plato (puntaje, razones, consejos) | ❌ Siempre en castellano, aunque se detecta el idioma (`PlateAnalysis.language`). |
-| Pantallas (registro, botones, suplemento, recetas) | ❌ Solo en castellano. |
+| Asistente sin IA (respaldo local) | ⚠️ Entiende preguntas en quechua (*hampi*, *ismun yana*, *mikuna*…, y las 3 preguntas sugeridas del modo Runasimi) pero **responde en castellano**: la base de conocimiento está en castellano. |
+| Resultado del plato | ✅ En modo Runasimi el titular y los consejos salen en quechua (`app/api/runasimi.py`; una prueba verifica que **todo** consejo posible tenga traducción). Las **razones del puntaje** (mg, absorción) quedan en castellano, plegadas. |
+| Pantallas (registro, botones, suplemento, recetas) | ✅ Botón **Runasimi / Castellano** en el encabezado; un idioma a la vez, nunca los dos lado a lado (`web/js/i18n.js`). Recetas: pasos (`pasos_qu` en `recetas.json`) y motivo en quechua; nombre del plato e ingredientes sin cambio. |
+| Lo médico y técnico | Se mantiene en castellano **a propósito**: clasificación de hemoglobina/anemia, esquema del suplemento que registra el personal, aviso de dosis, "Uso responsable de la IA", cifras en mg y confianza de la IA. *Hierro*, *anemia*, *suplemento* y los alimentos se usan como préstamos, como en los materiales de salud en quechua. |
+| Molestias del suplemento escritas en quechua | ✅ *aqtun* (vomitó), *nanan* (le duele), *qicha* (diarrea), *mana munan* (no quiere) avisan al personal igual que en castellano. |
 
-**Conclusión:** hoy una familia bilingüe puede escribir en quechua y entender la respuesta en castellano. Un hablante **monolingüe** de quechua no puede usar la app solo: necesita al actor social o a un familiar. Para lograrlo hace falta (1) traducir los textos fijos del resultado y de las pantallas al quechua chanka **con un hablante nativo que los valide** (un error de traducción en salud es un riesgo), (2) la base de conocimiento en quechua y (3) audio, porque muchos hablantes monolingües leen poco: notas de voz grabadas por hablantes, no voz sintética.
+**Conclusión:** con el modo Runasimi un hablante de quechua puede moverse por la app, registrar comidas y suplemento, y leer consejos y recetas. Lo médico sigue en castellano, así que la conversación clínica (hemoglobina, dosis) sigue pasando por el personal de salud o el actor social. **Las traducciones son un borrador en quechua chanka escrito por el equipo: deben validarlas hablantes nativos de Apurímac antes de un piloto** (un error de traducción en salud es un riesgo). Falta además (1) la base de conocimiento del asistente en quechua y (2) audio, porque muchos hablantes monolingües leen poco: notas de voz grabadas por hablantes, no voz sintética.
 
 ## 5. Evaluación del asistente (E4-3)
 **17 preguntas** (15 desde el 1/12 y 2 sobre variedad desde el 6/12) escritas como las haría una familia, con su ortografía real ("caquita", "betarraga", "la posta", "gotitas") y una en quechua. Están en `data/evaluacion_asistente.json` junto con lo que la respuesta debe contener. Una respuesta cuenta como **correcta** si incluye al menos una de las frases esperadas **y no da dosis**.

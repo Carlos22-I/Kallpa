@@ -1,7 +1,11 @@
 /* App familiar: ingreso por código, registro de comidas y suplemento, recetas y asistente. */
 (async () => {
   const { api, toast, esc, edadTexto } = Kallpa;
+  const { t } = I18n;
   const $ = (id) => document.getElementById(id);
+  // Un idioma a la vez: lo fijo se traduce aquí y lo que manda el servidor (consejos, recetas) viene con ?idioma=qu.
+  I18n.apply(); I18n.toggle($("idioma"));
+  const idioma = I18n.lang === "qu" ? "?idioma=qu" : "";
   const cfg = await api("/api/config");
   $("n-sector").innerHTML = cfg.sectores.map((s) => `<option>${esc(s.nombre)}</option>`).join("");
   // Solo menores de 5 años: el rango se calcula con la fecha de hoy, así se actualiza solo cada día.
@@ -55,12 +59,12 @@
     const c = $("d-code").textContent;
     try {
       await navigator.clipboard.writeText(c);
-      toast("Código copiado");
+      toast(t("cod.copiado", "Código copiado"));
     } catch (_) {
       // Sin permiso de portapapeles (http o navegador antiguo): se selecciona para copiar a mano.
       const range = document.createRange(); range.selectNodeContents($("d-code"));
       const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
-      toast("Mantén presionado el código para copiarlo");
+      toast(t("cod.manual", "Mantén presionado el código para copiarlo"));
     }
     $("d-ok").checked = true; $("d-seguir").disabled = false;
   };
@@ -68,7 +72,7 @@
 
   async function enter(c) {
     try {
-      data = await api(`/api/familias/${encodeURIComponent(c)}`);
+      data = await api(`/api/familias/${encodeURIComponent(c)}${idioma}`);
       code = c;
       try { localStorage.setItem("kallpa_codigo", c); } catch (_) { }
       $("v-login").hidden = true; $("v-app").hidden = false; $("salir").hidden = false;
@@ -85,43 +89,46 @@
     // Franja siempre visible: lo esencial de hoy, y cada dato lleva a su pestaña.
     $("kpis").innerHTML = `
       <div class="who"><b>${esc(n.alias)}</b><span>${edadTexto(data.edad_meses)}</span></div>
-      <a class="chip-st ${pct >= 100 ? "ok" : ""}" href="#foto">🍽️ <b>${data.hierro_hoy_mg}</b>/${data.referencia_hierro_mg} mg hoy</a>
-      <a class="chip-st ${data.suplemento_hoy ? "ok" : "pend"}" href="#suplemento">💊 ${data.suplemento_hoy ? "Hoy ✅" : "Falta hoy"}</a>`;
+      <a class="chip-st ${pct >= 100 ? "ok" : ""}" href="#foto">🍽️ <b>${data.hierro_hoy_mg}</b>/${data.referencia_hierro_mg} mg ${t("kpi.hoy", "hoy")}</a>
+      <a class="chip-st ${data.suplemento_hoy ? "ok" : "pend"}" href="#suplemento">💊 ${data.suplemento_hoy ? t("kpi.sup_ok", "Hoy ✅") : t("kpi.sup_falta", "Falta hoy")}</a>`;
     $("resumen").innerHTML = `<div class="perfil">
-        <div><h2 class="pane-h" style="margin:0">👶 ${esc(n.alias)}</h2><div class="muted">${edadTexto(data.edad_meses)} · ${esc(n.sector)} · código <b>${esc(n.codigo)}</b></div></div>
+        <div><h2 class="pane-h" style="margin:0">👶 ${esc(n.alias)}</h2><div class="muted">${edadTexto(data.edad_meses)} · ${esc(n.sector)} · ${t("nino.codigo", "código")} <b>${esc(n.codigo)}</b></div></div>
         <div>${hb}</div></div>
       <div class="stats">
-        <div class="stat"><b>${data.hierro_hoy_mg} / ${data.referencia_hierro_mg} mg</b><span>Hierro de las comidas hoy</span><div class="gauge"><span style="width:${pct}%"></span></div></div>
-        <div class="stat ${data.adherencia_14d < 50 ? "bad" : ""}"><b>${data.adherencia_14d}%</b><span>Días con suplemento (14 días)</span></div>
-        <div class="stat ${data.control_vencido ? "bad" : ""}"><b>${n.proximo_control ? esc(n.proximo_control) : "—"}</b><span>${data.control_vencido ? "Control vencido: acude al establecimiento" : "Próximo control"}</span></div>
+        <div class="stat"><b>${data.hierro_hoy_mg} / ${data.referencia_hierro_mg} mg</b><span>${t("nino.hierro", "Hierro de las comidas hoy")}</span><div class="gauge"><span style="width:${pct}%"></span></div></div>
+        <div class="stat ${data.adherencia_14d < 50 ? "bad" : ""}"><b>${data.adherencia_14d}%</b><span>${t("nino.adherencia", "Días con suplemento (14 días)")}</span></div>
+        <div class="stat ${data.control_vencido ? "bad" : ""}"><b>${n.proximo_control ? esc(n.proximo_control) : "—"}</b><span>${data.control_vencido ? t("nino.vencido", "Control vencido: acude al establecimiento") : t("nino.control", "Próximo control")}</span></div>
       </div>`;
-    $("sup-hoy").innerHTML = data.suplemento_hoy ? '<div class="result">✅ Hoy ya registraste que le diste el suplemento. ¡Bien!</div>'
-      : '<div class="result warn">⏰ Todavía no registras el suplemento de hoy.</div>';
-    $("esquema").innerHTML = n.esquema_suplemento ? `Indicación registrada: <b>${esc(n.esquema_suplemento)}</b>` : "El establecimiento aún no registró un esquema. Si te dieron suplemento, igual puedes marcarlo.";
+    $("sup-hoy").innerHTML = data.suplemento_hoy ? `<div class="result">${t("sup.ya", "✅ Hoy ya registraste que le diste el suplemento. ¡Bien!")}</div>`
+      : `<div class="result warn">${t("sup.falta", "⏰ Todavía no registras el suplemento de hoy.")}</div>`;
+    $("esquema").innerHTML = n.esquema_suplemento ? `${t("sup.esquema", "Indicación registrada:")} <b>${esc(n.esquema_suplemento)}</b>`
+      : t("sup.sin_esquema", "El establecimiento aún no registró un esquema. Si te dieron suplemento, igual puedes marcarlo.");
     const max = Math.max(data.referencia_hierro_mg || 7, ...data.semana.map((d) => d.hierro_mg));
     $("week").innerHTML = data.semana.map((d) => {
       const dia = new Date(d.dia + "T12:00:00").toLocaleDateString("es-PE", { weekday: "short" });
       return `<div class="col"><span>${d.hierro_mg}</span><div class="b" style="height:${(70 * d.hierro_mg) / max}%"></div><span>${dia}</span><span class="pill-s">${d.suplemento ? "💊" : "·"}</span></div>`;
     }).join("");
     $("recetas").innerHTML = data.recetas.map((r) => `
-      <div class="recipe"><b>${esc(r.nombre)}</b> <span class="pill">~${r.hierro_mg} mg de hierro</span> <span class="pill sev-1">desde ${r.edad_min_meses} meses</span>
+      <div class="recipe"><b>${esc(r.nombre)}</b> <span class="pill">~${r.hierro_mg} mg ${I18n.lang === "qu" ? "hierro" : "de hierro"}</span> <span class="pill sev-1">${I18n.lang === "qu" ? `${r.edad_min_meses} ${t("recetas.desde")}` : `desde ${r.edad_min_meses} meses`}</span>
         ${r.motivo ? `<div class="why" style="margin:4px 0;font-size:14px">💡 ${esc(r.motivo)}</div>` : ""}
-        <div class="muted" style="margin:4px 0">${esc(r.ingredientes_nombres.join(", "))}${r.acompanar_nombre ? ` · acompaña con ${esc(r.acompanar_nombre.toLowerCase())}` : ""}</div>
-        <div style="font-size:14px">${esc(r.pasos)}</div></div>`).join("") || '<p class="muted">Sin recetas para esta edad.</p>';
+        <div class="muted" style="margin:4px 0">${esc(r.ingredientes_nombres.join(", "))}${r.acompanar_nombre ? ` · ${t("recetas.acompana", "acompaña con")} ${esc(r.acompanar_nombre.toLowerCase())}` : ""}</div>
+        <div style="font-size:14px">${esc(r.pasos)}</div></div>`).join("") || `<p class="muted">${t("recetas.ninguna", "Sin recetas para esta edad.")}</p>`;
   }
 
   function mealCard(m) {
     const cls = m.estado === "revisar" ? "warn" : m.estado === "descartada_privacidad" ? "err" : "";
-    const status = { registrada: "", revisar: "⚠️ La IA no está muy segura: revisa que los alimentos sean correctos.",
-      descartada_privacidad: "🔒 En la foto aparecía una persona: la foto no se guardó. Toma la foto solo del plato." }[m.estado];
+    const status = { registrada: "", revisar: t("plato.revisar", "⚠️ La IA no está muy segura: revisa que los alimentos sean correctos."),
+      descartada_privacidad: t("plato.privacidad", "🔒 En la foto aparecía una persona: la foto no se guardó. Toma la foto solo del plato.") }[m.estado];
+    // Las razones del puntaje son técnicas (mg, absorción) y quedan en castellano: en quechua van plegadas.
+    const razones = `<ul class="muted" style="padding-left:18px">${m.razones.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>`;
     return `<div class="result ${cls}">
       <div class="row"><span class="score-badge" style="color:${m.puntaje >= 70 ? "#2e7d32" : m.puntaje >= 40 ? "#8a6100" : "#b3261e"}">${m.puntaje}/100</span>
         <div><b>${esc(m.veredicto || "Plato con hierro")}</b><div class="muted">~${m.hierro_total_mg} mg de hierro (${m.hierro_hemo_mg} mg de origen animal)</div></div></div>
       ${status ? `<p><b>${status}</b></p>` : ""}
-      <div style="margin-top:8px">${m.alimentos.map((a) => `<div class="food"><span>${a.origen_animal ? "🥩" : "🌿"} ${esc(a.nombre)} · ${a.gramos} g</span><b>${a.hierro_mg} mg</b></div>`).join("") || '<span class="muted">No se reconocieron alimentos.</span>'}</div>
-      <ul class="muted" style="padding-left:18px">${m.razones.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
-      ${m.puntaje >= 90 ? "<b>¡Excelente plato! 💪</b>" : ""}
-      ${m.consejos.length ? `<b>${m.puntaje >= 90 ? "Un consejo más:" : "Para mejorar:"}</b><ul style="padding-left:18px;margin:4px 0">${m.consejos.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+      <div style="margin-top:8px">${m.alimentos.map((a) => `<div class="food"><span>${a.origen_animal ? "🥩" : "🌿"} ${esc(a.nombre)} · ${a.gramos} g</span><b>${a.hierro_mg} mg</b></div>`).join("") || `<span class="muted">${t("plato.ninguno", "No se reconocieron alimentos.")}</span>`}</div>
+      ${I18n.lang === "qu" ? `<details class="info"><summary>${t("plato.porque")}</summary>${razones}</details>` : razones}
+      ${m.puntaje >= 90 ? `<b>${t("plato.excelente", "¡Excelente plato! 💪")}</b>` : ""}
+      ${m.consejos.length ? `<b>${m.puntaje >= 90 ? t("plato.mas", "Un consejo más:") : t("plato.mejorar", "Para mejorar:")}</b><ul style="padding-left:18px;margin:4px 0">${m.consejos.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
       <div class="muted" style="margin-top:6px">Confianza de la IA: ${Math.round(m.confianza * 100)}% · ${esc(m.proveedor)}</div>
       <div class="conf-bar"><span style="width:${Math.round(m.confianza * 100)}%"></span></div>
     </div>`;
@@ -134,12 +141,12 @@
     if (!file) return;
     $("preview").src = URL.createObjectURL(file); $("preview").hidden = false;
     $("drop").classList.add("has-photo");
-    $("drop-txt").textContent = "📷 Cambiar foto"; $("drop-sub").hidden = true;
+    $("drop-txt").textContent = t("foto.cambiar", "📷 Cambiar foto"); $("drop-sub").hidden = true;
     showSend(); $("b-comida").scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
   function resetPhoto() {
     file = null; $("preview").hidden = true; $("drop").classList.remove("has-photo");
-    $("drop-txt").textContent = "Tomar foto del plato"; $("drop-sub").hidden = false;
+    $("drop-txt").textContent = t("foto.btn", "Tomar foto del plato"); $("drop-sub").hidden = false;
     $("desc-box").hidden = true; showSend();
   }
   $("drop").onclick = () => $("foto").click();
@@ -158,19 +165,19 @@
   }
   $("f-comida").onsubmit = async (e) => {
     e.preventDefault();
-    if (!file && !$("desc").value.trim()) return toast("Toma una foto o describe la comida.");
+    if (!file && !$("desc").value.trim()) return toast(t("foto.falta", "Toma una foto o describe la comida."));
     const fd = new FormData();
     fd.append("descripcion", $("desc").value);
     if (file) fd.append("foto", await compress(file));
-    $("b-comida").hidden = false; $("b-comida").disabled = true; $("b-comida").textContent = "⏳ Analizando con IA…";
+    $("b-comida").hidden = false; $("b-comida").disabled = true; $("b-comida").textContent = t("foto.analizando", "⏳ Analizando con IA…");
     try {
-      const m = await api(`/api/familias/${code}/comidas`, { method: "POST", body: fd });
+      const m = await api(`/api/familias/${code}/comidas${idioma}`, { method: "POST", body: fd });
       $("r-comida").innerHTML = mealCard(m);
       $("f-comida").reset(); resetPhoto();
       $("r-comida").scrollIntoView({ behavior: "smooth", block: "start" });
-      data = await api(`/api/familias/${code}`); render();
+      data = await api(`/api/familias/${code}${idioma}`); render();
     } catch (err) { $("r-comida").innerHTML = `<div class="result err">${esc(err.message)}</div>`; }
-    $("b-comida").disabled = false; $("b-comida").textContent = "🔍 Calcular hierro"; showSend();
+    $("b-comida").disabled = false; $("b-comida").textContent = t("foto.calcular", "🔍 Calcular hierro"); showSend();
   };
 
   /* ---------- suplemento ---------- */
@@ -178,9 +185,10 @@
     try {
       const r = await api(`/api/familias/${code}/suplemento`, { method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ dado, nota: $("sup-nota").value }) });
-      toast(r.molestia_reportada ? "Registrado. Avisamos al personal de salud sobre la molestia." : dado ? "¡Bien! Registrado 💪" : "Registrado. Mañana no lo olvides.");
+      toast(r.molestia_reportada ? t("sup.molestia", "Registrado. Avisamos al personal de salud sobre la molestia.")
+        : dado ? t("sup.ok", "¡Bien! Registrado 💪") : t("sup.no_ok", "Registrado. Mañana no lo olvides."));
       $("sup-nota").value = "";
-      data = await api(`/api/familias/${code}`); render();
+      data = await api(`/api/familias/${code}${idioma}`); render();
     } catch (err) { toast(err.message); }
   }
   $("sup-si").onclick = () => sup(true);
@@ -195,14 +203,14 @@
     // Indicador mientras responde la IA (puede tardar varios segundos con señal débil)
     const typing = document.createElement("div");
     typing.className = "msg bot typing"; typing.setAttribute("role", "status");
-    typing.innerHTML = 'Kallpa está pensando<span class="dots"><i></i><i></i><i></i></span>';
+    typing.innerHTML = t("chat.pensando", "Kallpa está pensando") + '<span class="dots"><i></i><i></i><i></i></span>';
     $("chat").appendChild(typing); $("chat").scrollTop = $("chat").scrollHeight;
-    $("preg").disabled = true; send.disabled = true; send.textContent = "Esperando…";
+    $("preg").disabled = true; send.disabled = true; send.textContent = t("chat.esperando", "Esperando…");
     try {
       const r = await api("/api/asistente", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pregunta: q, codigo: code }) });
       typing.outerHTML = `<div class="msg bot">${esc(r.respuesta)}<span class="prov">${esc(r.proveedor)}</span></div>`;
     } catch (err) { typing.outerHTML = `<div class="msg bot">${esc(err.message)}</div>`; }
-    $("preg").disabled = false; send.disabled = false; send.textContent = "Enviar"; $("preg").focus();
+    $("preg").disabled = false; send.disabled = false; send.textContent = t("chat.enviar", "Enviar"); $("preg").focus();
     $("chat").scrollTop = $("chat").scrollHeight;
   };
 
@@ -216,18 +224,18 @@
   $("f-borrar").onsubmit = async (e) => {
     e.preventDefault();
     const conf = $("borrar-codigo").value.trim().toUpperCase();
-    if (conf !== code) { toast("El código no coincide."); return; }
-    if (!confirm("¿Seguro? Se borrarán todos los datos de tu niño o niña y no se pueden recuperar.")) return;
+    if (conf !== code) { toast(t("borrar.no_coincide", "El código no coincide.")); return; }
+    if (!confirm(t("borrar.confirmar", "¿Seguro? Se borrarán todos los datos de tu niño o niña y no se pueden recuperar."))) return;
     try {
       await api(`/api/familias/${encodeURIComponent(code)}`, {
         method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ confirmacion: conf }),
       });
       try { localStorage.removeItem("kallpa_codigo"); } catch (_) { }
-      alert("Tus datos fueron eliminados.");
+      alert(t("borrar.listo", "Tus datos fueron eliminados."));
       location.href = "/";
     } catch (err) { toast(err.message); }
   };
 
   if (code) await enter(code);
-  else $("demo-hint").textContent = "Demo: usa el código K-DEMO1 o regístrate.";
+  else $("demo-hint").textContent = t("demo", "Demo: usa el código K-DEMO1 o regístrate.");
 })();

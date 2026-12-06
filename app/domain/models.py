@@ -208,6 +208,12 @@ class HbReading:
         return self.final != self.suggested
 
 
+# Castellano y quechua chanka/cusqueño (la nota puede escribirse en runasimi): aqtuy = vomitar,
+# nanay = doler, qicha/q'icha = diarrea, "mana munan" = no quiere.
+SIDE_EFFECT_WORDS = ("vomit", "estreñ", "estren", "dolor", "diarrea", "no quiere", "rechaza", "nauseas", "náuseas",
+                     "aqtu", "nanan", "nanay", "qicha", "q'icha", "mana munan")
+
+
 @dataclass
 class SupplementLog:
     child_id: str
@@ -220,7 +226,7 @@ class SupplementLog:
     @property
     def has_side_effect(self) -> bool:
         n = self.note.lower()
-        return any(w in n for w in ("vomit", "estreñ", "estren", "dolor", "diarrea", "no quiere", "rechaza", "nauseas", "náuseas"))
+        return any(w in n for w in SIDE_EFFECT_WORDS)
 
 
 @dataclass(frozen=True)
