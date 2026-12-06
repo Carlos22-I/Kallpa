@@ -117,6 +117,8 @@ NO_INFO = "No tengo esa información. Consulta al personal de tu establecimiento
 def _stem(w: str) -> str:
     if w.startswith("sangrec"):              # "sangrecita" (alimento) no es "sangre" (signo de alarma)
         return "sangrec"
+    if w.startswith("normal"):               # "¿es normal?" no es "la norma" (NTS 213)
+        return "normal"
     if len(w) > 4 and w.endswith("s"):      # plural: "sopas" → "sopa", "gotas" → "gota"
         w = w[:-1]
     return w[:STEM]
