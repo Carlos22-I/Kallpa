@@ -44,67 +44,78 @@
     </div>
   </section>
 
-  <!-- Panel familiar -->
+  <!-- Panel familiar: una tarea por pestaña -->
   <section id="v-app" hidden>
     <div class="grid kpis" id="kpis"></div>
 
-    <div class="grid two" style="margin-top:16px">
-      <section class="card">
-        <h2>📸 ¿Qué comió hoy? <span class="pill">IA</span></h2>
-        <form id="f-comida">
-          <div class="photo-drop" id="drop" tabindex="0" role="button" aria-label="Tomar foto del plato">
-            <span id="drop-txt">Toca para tomar una foto del plato (solo el plato)</span>
-            <img id="preview" alt="" hidden>
-          </div>
-          <input type="file" id="foto" accept="image/*" capture="environment" hidden>
-          <label for="desc">O describe la comida <span class="muted">(español o quechua)</span></label>
-          <textarea id="desc" maxlength="600" placeholder="Ej.: puré de papa con 2 cucharadas de hígado y jugo de naranja / huk tortilla runtu yawarwan"></textarea>
-          <div style="margin-top:10px"><button class="btn block" id="b-comida">Calcular hierro</button></div>
-        </form>
-        <div id="r-comida" aria-live="polite"></div>
-      </section>
+    <nav class="tabbar" role="tablist" aria-label="Secciones" id="tabs">
+      <button role="tab" data-tab="comida" aria-controls="p-comida">📸 Comida de hoy</button>
+      <button role="tab" data-tab="suplemento" aria-controls="p-suplemento">💊 Suplemento</button>
+      <button role="tab" data-tab="evolucion" aria-controls="p-evolucion">📈 Evolución</button>
+      <button role="tab" data-tab="recetas" aria-controls="p-recetas">🍲 Recetas</button>
+      <button role="tab" data-tab="preguntar" aria-controls="p-preguntar">💬 Pregúntale</button>
+      <button role="tab" data-tab="datos" aria-controls="p-datos">⚙️ Mis datos</button>
+    </nav>
 
-      <section class="card">
-        <h2>💊 Suplemento de hierro de hoy</h2>
-        <p class="muted" id="esquema"></p>
-        <div class="row">
-          <button class="btn" id="sup-si">✅ Sí le di</button>
-          <button class="btn danger" id="sup-no">No le di</button>
+    <section class="card narrow" role="tabpanel" id="p-comida">
+      <h2>📸 ¿Qué comió hoy? <span class="pill">IA</span></h2>
+      <form id="f-comida">
+        <div class="photo-drop" id="drop" tabindex="0" role="button" aria-label="Tomar foto del plato">
+          <span id="drop-txt">Toca para tomar una foto del plato (solo el plato)</span>
+          <img id="preview" alt="" hidden>
         </div>
-        <label for="sup-nota">¿Alguna molestia o motivo? <span class="muted">(opcional)</span></label>
-        <input type="text" id="sup-nota" maxlength="200" placeholder="Ej.: se le acabó, vomitó, estreñimiento, no quiere">
-        <p class="muted">Kallpa no indica dosis: sigue solo lo que te indicó el establecimiento de salud.</p>
-        <h2 style="margin-top:14px">📅 Últimos 7 días</h2>
-        <div class="week" id="week"></div>
-        <p class="muted">Barras: hierro de las comidas registradas (mg). 💊 = suplemento dado.</p>
-      </section>
-    </div>
+        <input type="file" id="foto" accept="image/*" capture="environment" hidden>
+        <label for="desc">O describe la comida <span class="muted">(español o quechua)</span></label>
+        <textarea id="desc" maxlength="600" placeholder="Ej.: puré de papa con 2 cucharadas de hígado y jugo de naranja / huk tortilla runtu yawarwan"></textarea>
+        <div style="margin-top:10px"><button class="btn block" id="b-comida">Calcular hierro</button></div>
+      </form>
+      <div id="r-comida" aria-live="polite"></div>
+    </section>
 
-    <div class="grid two" style="margin-top:16px">
-      <section class="card">
-        <h2>🍲 Recetas sugeridas para completar el día</h2>
-        <div class="list" id="recetas" style="max-height:none"></div>
-      </section>
-      <section class="card">
-        <h2>💬 Pregúntale a Kallpa</h2>
-        <div class="chat" id="chat"><div class="msg bot">Allillanchu! Pregúntame qué alimentos tienen más hierro, qué hacer si tu niño no quiere el suplemento o cómo preparar sangrecita. Puedes escribir en quechua.</div></div>
-        <form id="f-chat" class="row"><input type="text" id="preg" placeholder="Ej.: ¿El té quita el hierro?" style="flex:1" maxlength="500"><button class="btn">Enviar</button></form>
-        <h2 style="margin-top:16px">🤝 Uso responsable de la IA</h2>
-        <ul class="muted" style="padding-left:18px;margin:0">
+    <section class="card narrow" role="tabpanel" id="p-suplemento" hidden>
+      <h2>💊 Suplemento de hierro de hoy</h2>
+      <p class="muted" id="esquema"></p>
+      <div class="row">
+        <button class="btn" id="sup-si">✅ Sí le di</button>
+        <button class="btn danger" id="sup-no">No le di</button>
+      </div>
+      <label for="sup-nota">¿Alguna molestia o motivo? <span class="muted">(opcional)</span></label>
+      <input type="text" id="sup-nota" maxlength="200" placeholder="Ej.: se le acabó, vomitó, estreñimiento, no quiere">
+      <p class="muted">Kallpa no indica dosis: sigue solo lo que te indicó el establecimiento de salud.</p>
+    </section>
+
+    <section class="card narrow" role="tabpanel" id="p-evolucion" hidden>
+      <h2>📈 Últimos 7 días</h2>
+      <div class="week" id="week"></div>
+      <p class="muted">Barras: hierro de las comidas registradas (mg). 💊 = suplemento dado.</p>
+    </section>
+
+    <section class="card narrow" role="tabpanel" id="p-recetas" hidden>
+      <h2>🍲 Recetas sugeridas para completar el día</h2>
+      <div class="list" id="recetas" style="max-height:none"></div>
+    </section>
+
+    <section class="card narrow" role="tabpanel" id="p-preguntar" hidden>
+      <h2>💬 Pregúntale a Kallpa</h2>
+      <div class="chat" id="chat"><div class="msg bot">Allillanchu! Pregúntame qué alimentos tienen más hierro, qué hacer si tu niño no quiere el suplemento o cómo preparar sangrecita. Puedes escribir en quechua.</div></div>
+      <form id="f-chat" class="row"><input type="text" id="preg" placeholder="Ej.: ¿El té quita el hierro?" style="flex:1" maxlength="500"><button class="btn">Enviar</button></form>
+      <details class="info" style="margin-top:14px"><summary>🤝 Uso responsable de la IA</summary>
+        <ul class="muted" style="padding-left:18px;margin:6px 0 0">
           <li>Kallpa <b>no diagnostica</b> anemia ni indica dosis: eso lo hace el establecimiento de salud.</li>
           <li>La IA solo reconoce los alimentos; el hierro se calcula con una <b>tabla de alimentos</b> y te mostramos su confianza.</li>
           <li>Si en la foto aparece una persona, la foto <b>no se guarda</b>.</li>
-        </ul>
-        <details class="edit" style="margin-top:12px"><summary>🗑️ Eliminar mis datos</summary>
-          <p class="muted">Se borran tu niño o niña, sus comidas, las fotos, el registro del suplemento y los dosajes de hemoglobina. <b>No se puede deshacer.</b> El establecimiento de salud dejará de ver este registro.</p>
-          <form id="f-borrar">
-            <label for="borrar-codigo">Para confirmar, escribe tu código familiar</label>
-            <input type="text" id="borrar-codigo" autocomplete="off" placeholder="K-XXXXX" style="text-transform:uppercase">
-            <div style="margin-top:8px"><button class="btn danger">Eliminar mis datos</button></div>
-          </form>
-        </details>
-      </section>
-    </div>
+        </ul></details>
+    </section>
+
+    <section class="card narrow" role="tabpanel" id="p-datos" hidden>
+      <h2>🗑️ Eliminar mis datos</h2>
+      <p class="muted">Se borran tu niño o niña, sus comidas, las fotos, el registro del suplemento y los dosajes de hemoglobina. <b>No se puede deshacer.</b> El establecimiento de salud dejará de ver este registro.</p>
+      <form id="f-borrar">
+        <label for="borrar-codigo">Para confirmar, escribe tu código familiar</label>
+        <input type="text" id="borrar-codigo" autocomplete="off" placeholder="K-XXXXX" style="text-transform:uppercase">
+        <div style="margin-top:8px"><button class="btn danger">Eliminar mis datos</button></div>
+      </form>
+    </section>
   </section>
 </main>
 <dialog id="d-codigo" class="code-dialog" aria-labelledby="d-codigo-t">
