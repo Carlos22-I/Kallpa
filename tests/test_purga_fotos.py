@@ -18,13 +18,13 @@ def _with_photo(client, family, jpeg):
     return r.json
 
 
-def test_antes_del_plazo_no_borra(app, client, family, jpeg_with_exif):
+def test_antes_del_plazo_no_borra(app, client, family, jpeg_with_exif, vision):
     m = _with_photo(client, family, jpeg_with_exif)
     assert _purge(app, 90) == 0          # justo 90 días después todavía no venció
     assert client.get(m["foto"]).status_code == 200
 
 
-def test_pasado_el_plazo_borra_la_foto_y_deja_la_comida(app, client, family, jpeg_with_exif):
+def test_pasado_el_plazo_borra_la_foto_y_deja_la_comida(app, client, family, jpeg_with_exif, vision):
     m = _with_photo(client, family, jpeg_with_exif)
     meal(client, family)                  # comida sin foto: no se toca
     assert _purge(app, 91) == 1
@@ -37,13 +37,13 @@ def test_pasado_el_plazo_borra_la_foto_y_deja_la_comida(app, client, family, jpe
     assert events and events[0]["photos"] == 1
 
 
-def test_repetir_no_hace_nada(app, client, family, jpeg_with_exif):
+def test_repetir_no_hace_nada(app, client, family, jpeg_with_exif, vision):
     _with_photo(client, family, jpeg_with_exif)
     assert _purge(app, 120) == 1
     assert _purge(app, 120) == 0
 
 
-def test_plazo_cero_desactiva_la_purga(app, client, family, jpeg_with_exif):
+def test_plazo_cero_desactiva_la_purga(app, client, family, jpeg_with_exif, vision):
     m = _with_photo(client, family, jpeg_with_exif)
     assert _purge(app, 5000, days=0) == 0
     assert client.get(m["foto"]).status_code == 200

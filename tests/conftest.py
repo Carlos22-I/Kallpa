@@ -1,5 +1,6 @@
 import io
 import os
+from dataclasses import replace
 
 import pytest
 
@@ -46,6 +47,23 @@ def family(client):
                                            "consentimiento": True})
     assert r.status_code == 201
     return r.json["codigo"]
+
+
+@pytest.fixture()
+def vision(app):
+    """Simula un modelo con visión que revisó la foto (el modelo local no ve imágenes y no la guarda).
+    Devuelve una función para fijar qué "vio": vision(is_food_photo=False), vision(privacy_flags=(...)), etc."""
+    log_meal = app.extensions["kallpa"].log_meal
+    base, seen = log_meal.analyzer, {}
+
+    class Vision:
+        name = "vision-de-prueba"
+
+        def analyze(self, *a, **k):
+            return replace(base.analyze(*a, **k), image_reviewed=True, **seen)
+
+    log_meal.analyzer = Vision()
+    return lambda **kw: seen.update(kw)
 
 
 @pytest.fixture()

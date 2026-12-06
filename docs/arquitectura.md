@@ -337,7 +337,7 @@ SOLID: **S** casos de uso pequeños (sugerir y registrar la Hb están separados)
 ## 7. Diseño de la IA y de las reglas clínicas
 
 ### 7.1 Percepción con catálogo cerrado
-El prompt incluye los 42 ids del catálogo. El LLM devuelve `{id, gramos}`, la consistencia y flags de privacidad. `to_plate_analysis()` descarta ids desconocidos, acota los gramos (1–400) y la confianza (0–1), y filtra los flags. **El LLM no calcula hierro.**
+El prompt incluye los 53 ids del catálogo. El LLM devuelve `{id, gramos}`, la consistencia y flags de privacidad. `to_plate_analysis()` descarta ids desconocidos, acota los gramos (1–400) y la confianza (0–1), y filtra los flags. **El LLM no calcula hierro.**
 
 ### 7.2 Cálculo nutricional (dominio)
 - Hierro por alimento = hierro por 100 g × gramos / 100 (tabla en `data/alimentos.json`).
@@ -402,7 +402,7 @@ Coincidencia de sinónimos normalizados (sin tildes, sinónimos más largos prim
 | `tests/test_sesion_panel.py` *(nuevo)* | Ingreso con token, sesión de 8 h, límite exacto de vencimiento, sesión falsificada, una sesión no se renueva a sí misma, cambiar el token invalida las sesiones, bloqueo por IP solo con sesiones falsas |
 | `tests/test_postgres.py` | Adaptador de PostgreSQL con conexión falsa: traducción de marcadores, reintentos, orden de borrado |
 
-`pytest -q` → **201 pruebas, ~4 s, sin red**. El CI de GitHub Actions corre la suite completa **dos veces, con SQLite y con PostgreSQL**.
+`pytest -q` → **207 pruebas, ~4 s, sin red**. El CI de GitHub Actions corre la suite completa **dos veces, con SQLite y con PostgreSQL**.
 
 ---
 

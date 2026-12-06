@@ -64,7 +64,7 @@
     }
     $("d-ok").checked = true; $("d-seguir").disabled = false;
   };
-  $("salir").onclick = (e) => { e.preventDefault(); try { localStorage.removeItem("kallpa_codigo"); } catch (_) { } location.href = "/"; };
+  $("salir").onclick = (e) => { e.preventDefault(); try { localStorage.removeItem("kallpa_codigo"); } catch (_) { } location.href = "/familia"; };
 
   async function enter(c) {
     try {
