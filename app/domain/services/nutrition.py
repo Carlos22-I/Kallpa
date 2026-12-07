@@ -48,6 +48,10 @@ TIP_UNDER_6 = ("Hasta los 6 meses solo necesita leche materna. Antes de darle ot
                "establecimiento de salud.")
 TIP_TEXTURE_6_8 = "A esta edad sírvelo aplastado con tenedor, en puré o papilla espesa."
 TIP_TEXTURE_9_11 = "A esta edad sírvelo picado en trozos pequeños, para que aprenda a masticar."
+# Carnes con más hierro que pollo, pescado o cerdo, para quien no da menudencias.
+MEATS_MORE_IRON = "carne de res, alpaca o charqui"
+LOW_IRON_MEAT_MG = 1.5      # mg/100 g: por debajo, conviene sugerir una carne con más hierro
+STARCH_PHRASE = {"arroz": "del arroz", "fideos": "de los fideos", "papa": "de la papa", "yuca": "de la yuca"}
 
 
 def build_items(detected: tuple[DetectedFood, ...], catalog: Mapping[str, Food]) -> list[MealItem]:
@@ -121,9 +125,17 @@ def evaluate_meal(items: list[MealItem], catalog: Mapping[str, Food], daily_refe
     elif heme > 0:
         s_animal = PTS_ANIMAL
         reasons.append(f"Incluye un alimento de origen animal (+{PTS_ANIMAL})")
-        animal = max((i for i in items if i.heme), key=lambda i: i.grams).name.split("(")[0].split("/")[0].strip().lower()
-        tips.append((PTS_RICH - PTS_ANIMAL + missing_cover,
-                     f"Para más hierro, cambia un poco de {animal} por 2 cucharadas de {suggest}, o súmalas al plato."))
+        main = max((i for i in items if i.heme), key=lambda i: i.grams)
+        animal = main.name.split("(")[0].split("/")[0].strip().lower()
+        # Varias formas reales de subir el hierro; rotan por día y por comida para no repetir siempre la misma.
+        options = [f"Para más hierro, cambia un poco de {animal} por 2 cucharadas de {suggest}, o súmalas al plato."]
+        if main.food_id in catalog and catalog[main.food_id].iron_per_100g <= LOW_IRON_MEAT_MG:
+            options.append(f"Otro día, en vez de {animal}, prueba {MEATS_MORE_IRON}: tienen más hierro.")
+        starch = next((fid for fid in STARCH_PHRASE if fid in foods), None)
+        if starch and not any(f.group == "menestra" for f in foods.values()):
+            options.append(f"Cambia parte {STARCH_PHRASE[starch]} por lentejas, frijoles o habas: también dan hierro, "
+                           f"y con limón o tomate se absorbe mejor.")
+        tips.append((PTS_RICH - PTS_ANIMAL + missing_cover, options[rotation % len(options)]))
     else:
         s_animal = 0
         tips.append((PTS_RICH + missing_cover,

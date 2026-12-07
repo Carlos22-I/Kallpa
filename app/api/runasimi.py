@@ -73,6 +73,12 @@ _TIP_PATTERNS: tuple[tuple[re.Pattern, Callable[[re.Match], str]], ...] = (
                f"{suggestion(m[1])}."),
     (re.compile(r"^Para más hierro, cambia un poco de (.+?) por 2 cucharadas de (.+), o súmalas al plato\.$"),
      lambda m: f"Aswan hierropaq, {m[1]} aslla rantinpi (utaq yapaspa) 2 cuchara churay: {suggestion(m[2])}."),
+    (re.compile(r"^Otro día, en vez de (.+), prueba carne de res, alpaca o charqui: tienen más hierro\.$"),
+     lambda m: f"Huk punchaw, {m[1]} rantinpi, waka aychata, alpacata utaq charquita qaray: aswan hierroyuqmi."),
+    (re.compile(r"^Cambia parte (?:del|de los|de la) (.+) por lentejas, frijoles o habas: también dan hierro, "
+                r"y con limón o tomate se absorbe mejor\.$"),
+     lambda m: f"{m[1].capitalize()}ta aslla pisiyachispa lentejata, frijolta utaq habasta churay: hierrotam qun; "
+               f"limónwan utaq tomatewan aswan allinta cuerpoman yaykun."),
     (re.compile(r"^El huevo es nutritivo, pero su hierro se absorbe poco: suma 2 cucharadas de (.+)\.$"),
      lambda m: f"Runtuqa allinmi, ichaqa hierronqa pisillatam cuerpoman yaykun. 2 cuchara yapay: "
                f"{suggestion(m[1])}."),
