@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- Tarjetas 1920x1080 para el video. Generar cada una con ?t=apertura o ?t=cierre:
+     msedge --headless=new --hide-scrollbars --window-size=1920,1080
+            --screenshot=docs/video/tarjeta-apertura.png "tools/video/tarjetas.html?t=apertura" -->
+<html lang="es"><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;width:1920px;height:1080px;overflow:hidden}
+  body{font-family:"Segoe UI",system-ui,sans-serif;color:#fff;
+    background:linear-gradient(135deg,#5e1621 0%,#7a1f2b 45%,#a33a3f 80%,#c4552d 100%)}
+  section{display:none;height:100%;box-sizing:border-box;padding:120px 160px;flex-direction:column;justify-content:center}
+  section.on{display:flex}
+  .lugar{font-size:34px;letter-spacing:.12em;text-transform:uppercase;opacity:.8;margin:0}
+  .cifra{font-size:300px;font-weight:800;line-height:1;margin:20px 0 10px;color:#ffd58a}
+  .frase{font-size:58px;font-weight:600;line-height:1.2;margin:0;max-width:1500px}
+  .en{font-size:36px;font-style:italic;opacity:.8;margin:24px 0 0}
+  .fuente{position:absolute;bottom:56px;left:160px;font-size:24px;opacity:.65}
+  .marca{display:flex;align-items:center;gap:36px}
+  .marca img{width:170px;height:170px;border-radius:36px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+  .marca h1{font-size:160px;margin:0;line-height:1}
+  .lema{font-size:52px;margin:40px 0 0;font-weight:600}
+  .lema span{display:block;font-size:36px;font-weight:400;font-style:italic;opacity:.8;margin-top:8px}
+  .equipo{font-size:34px;line-height:1.6;margin:56px 0 0;opacity:.95}
+  .url{font-size:32px;margin:36px 0 0;color:#ffd58a}
+</style></head><body>
+<section id="apertura">
+  <p class="lugar">Apurímac · Perú · 2023</p>
+  <p class="cifra">55.8 %</p>
+  <p class="frase">de las niñas y niños de 6 a 35 meses tenía anemia</p>
+  <p class="en">55.8% of children aged 6–35 months in Apurímac had anemia</p>
+  <p class="fuente">Fuente: MIDIS, con datos del INEI (ENDES 2023)</p>
+</section>
+<section id="cierre">
+  <div class="marca"><img src="../../web/img/icono.svg" alt=""><h1>Kallpa</h1></div>
+  <p class="lema">Wawanchikpa kallpan · La fuerza de nuestros niños<span>Our children's strength</span></p>
+  <p class="equipo">Carlos Daniel Huachallanqui Olivera<br>Maria Magdalena Villegas Huamani<br>Yaison Terry Huamani Carhuaricra</p>
+  <p class="url">kallpa-ieq6.onrender.com · github.com/Carlos22-I/Kallpa</p>
+</section>
+<script>document.getElementById(new URLSearchParams(location.search).get("t")||"apertura").classList.add("on")</script>
+</body></html>
