@@ -1,0 +1,17 @@
+In Apurímac, more than half of children aged 6 to 35 months have anemia. It harms their brain, their learning and their defenses, and it almost always starts on the plate.
+
+Meet Kallpa, which means "strength" in Quechua: AI so that families and the health facility beat anemia together.
+
+A mother takes a photo of her daughter's lunch. The AI recognizes the foods and portions, and Kallpa computes the iron from a food table. It gives the plate a score and explains how to improve it: for example, adding two spoonfuls of chicken blood or spleen.
+
+It also understands Quechua, and with one tap the whole app reads in Runasimi. If the AI service does not respond, Kallpa keeps working with its own food extractor.
+
+Every day she marks whether she gave the iron supplement and reports any side effects. Kallpa suggests local recipes for her daughter's age and the iron still missing today.
+
+At the health facility, the nurse records the hemoglobin. This child lives in Tamburco, above 2,600 meters, and Peru's guideline requires adjusting the value for altitude: subtract 1.8. An 11.9 that looked normal is mild anemia. Kallpa suggests the classification from the guideline tables and shows the rule; the decision belongs to the nurse, who confirms it or corrects it with a reason.
+
+Then she sees the children ranked from 0 to 100, and why: anemia, days without the supplement, an overdue check-up. She gets alerts and, with one click, plans the day's home visits with about a quarter less walking.
+
+Inside, one key rule: the AI perceives, the system computes. The model only picks foods from a closed catalog, and iron comes from an auditable table, so it never invents numbers. Hemoglobin isn't classified by an AI either, but by the guideline tables, tested at every boundary. Hexagonal architecture, a circuit breaker and 266 automated tests.
+
+The AI does not diagnose or give doses: the system suggests using the guideline and health staff decide. No national ID, no stored photos of people, and families can delete their data at any time. Wawanchikpa kallpan: for the strength of our children.
