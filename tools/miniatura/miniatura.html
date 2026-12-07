@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- Miniatura 3:2 para Devpost. Generar:
+     msedge --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1200,800
+            --screenshot=docs/miniatura-devpost.png tools/miniatura/miniatura.html -->
+<html lang="en"><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;width:1200px;height:800px;overflow:hidden}
+  body{font-family:"Segoe UI",system-ui,sans-serif;color:#fff;
+    background:linear-gradient(135deg,#7a1f2b 0%,#a33a3f 60%,#c4552d 100%);position:relative}
+  .izq{position:absolute;left:72px;top:84px;width:600px}
+  .marca{display:flex;align-items:center;gap:22px}
+  .marca img{width:112px;height:112px;border-radius:24px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  h1{font-size:104px;margin:0;line-height:1;letter-spacing:-1px}
+  .qu{font-size:23px;opacity:.85;margin:22px 0 0;font-style:italic}
+  h2{font-size:50px;line-height:1.12;margin:34px 0 0;font-weight:700}
+  .chips{display:flex;flex-direction:column;gap:12px;margin-top:40px}
+  .chip{font-size:25px;background:rgba(255,255,255,.14);border-radius:14px;padding:11px 18px;width:max-content}
+  .chip b{color:#ffd58a}
+  .panel{position:absolute;right:-40px;top:96px;width:560px;border-radius:16px;overflow:hidden;
+    box-shadow:0 20px 50px rgba(0,0,0,.35);border:6px solid #fff;transform:rotate(-2deg)}
+  .panel img{display:block;width:100%}
+  .plato{position:absolute;right:150px;top:370px;width:400px;border-radius:20px;overflow:hidden;
+    box-shadow:0 24px 60px rgba(0,0,0,.4);border:8px solid #fff;transform:rotate(3deg)}
+  .plato img{display:block;width:100%}
+</style></head><body>
+  <div class="izq">
+    <div class="marca"><img src="../../web/img/icono.svg" alt=""><h1>Kallpa</h1></div>
+    <p class="qu">Wawanchikpa kallpan · Our children's strength</p>
+    <h2>AI against child anemia in the Peruvian Andes</h2>
+    <div class="chips">
+      <div class="chip">📷 Plate photo → <b>iron score</b></div>
+      <div class="chip">🩸 Hemoglobin <b>adjusted for altitude</b></div>
+      <div class="chip">🗺️ Nurses: <b>priorities &amp; visit routes</b></div>
+    </div>
+  </div>
+  <div class="panel"><img src="../../web/img/panel.jpg" alt=""></div>
+  <div class="plato"><img src="plato.png" alt=""></div>
+</body></html>
