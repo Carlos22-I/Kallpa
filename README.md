@@ -40,7 +40,7 @@ Proyecto para **SLAY HACKS 2026** y el curso de **Arquitectura de Software**.
 
 | Componente | Técnica | Para qué |
 |---|---|---|
-| Reconocimiento de alimentos en la foto | **LLM multimodal** (Claude u otro compatible con OpenAI: GPT-4o-mini, Gemini…) restringido a un **catálogo cerrado** de 53 alimentos andinos, con salida JSON validada | Identificar alimentos y gramos servidos al niño, la consistencia (sopa o espesa) y si aparecen personas en la foto |
+| Reconocimiento de alimentos en la foto | **LLM multimodal** (Claude u otro compatible con OpenAI: GPT-4o-mini, Gemini…) restringido a un **catálogo cerrado** de 56 alimentos andinos, con salida JSON validada | Identificar alimentos y gramos servidos al niño, la consistencia (sopa o espesa) y si aparecen personas en la foto |
 | Cálculo nutricional | **Determinista** en el dominio con una tabla de alimentos | El LLM **nunca** inventa cifras de hierro |
 | Respaldo sin internet | Extractor local de alimentos y cantidades en español y quechua (sinónimos, sufijos como *-wan* o *-ta*, "2 cucharadas") | Que la app funcione sin API key, sin saldo o sin señal |
 | Asistente | LLM con **RAG** sobre una base de conocimiento validada; respaldo con **BM25** | Entiende español y quechua; con IA responde en el idioma de la persona, el respaldo local responde en castellano; nunca da dosis ni diagnósticos |
@@ -64,7 +64,7 @@ app/
 └── container.py     # Raíz de composición
 web/                 # App familiar y panel (HTML/JS sin build)
 data/                # Catálogo de alimentos, recetas, base de conocimiento, sectores
-tests/               # 252 pruebas
+tests/               # 265 pruebas
 docs/                # Visión, hoja de ruta, arquitectura (C4), 9 ADRs, IA responsable, Devpost, guion de video
 ```
 

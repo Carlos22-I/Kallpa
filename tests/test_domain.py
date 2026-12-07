@@ -152,7 +152,8 @@ def test_pollo_a_la_brasa_con_ensalada_no_dice_preparacion_espesa():
     assert ev["score"] == 82
     assert not any("estómago" in r for r in ev["reasons"])
     assert any(r.startswith("Es un segundo, puré o papilla, no una sopa") for r in ev["reasons"])
-    assert ev["tips"][0] == "Para más hierro, suma 2 cucharadas de hígado de pollo o sangrecita al plato."
+    assert ev["tips"][0] == ("Para más hierro, cambia un poco de pollo por 2 cucharadas de hígado de pollo o sangrecita, "
+                             "o súmalas al plato.")
     assert meal_verdict(ev["score"]) == "Buen plato, puede tener más hierro"
 
 
@@ -304,3 +305,19 @@ def test_recetas_incluyen_una_sin_menudencias(catalogo):
 def test_motivo_de_la_semana_solo_con_historial(catalogo):
     nuevos = recommend(RECETAS, catalogo, 18, 7.0, set(), day=3)
     assert not any(r["motivo"].startswith("Esta semana") for r in nuevos)
+
+
+def test_plato_con_brocoli_y_pimiento_ya_tiene_vitamina_c():
+    """Caso real (6/12): pollo, arroz, choclo, brócoli y pimiento. Sin brócoli ni pimiento en el catálogo,
+    la app pedía "acompaña con naranja" a un plato que ya tenía vitamina C."""
+    from app.infrastructure.adapters import JsonFoodCatalog
+
+    data = Path(__file__).resolve().parents[1] / "data"
+    cat = JsonFoodCatalog(data / "alimentos.json", data / "recetas.json").by_id()
+    assert cat["brocoli"].vitamin_c and cat["pimiento"].vitamin_c
+    items = build_items((DetectedFood("pollo", 75), DetectedFood("arroz", 90), DetectedFood("brocoli", 45),
+                         DetectedFood("choclo", 30), DetectedFood("pimiento", 30)), cat)
+    ev = evaluate_meal(items, cat, 7.0, "espesa", 18)
+    assert ev["score"] >= 70
+    assert not any("naranja" in t for t in ev["tips"])
+    assert ev["tips"][0].startswith("Para más hierro, cambia un poco de pollo por 2 cucharadas")

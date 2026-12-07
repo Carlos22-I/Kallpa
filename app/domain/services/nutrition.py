@@ -121,8 +121,9 @@ def evaluate_meal(items: list[MealItem], catalog: Mapping[str, Food], daily_refe
     elif heme > 0:
         s_animal = PTS_ANIMAL
         reasons.append(f"Incluye un alimento de origen animal (+{PTS_ANIMAL})")
+        animal = max((i for i in items if i.heme), key=lambda i: i.grams).name.split("(")[0].split("/")[0].strip().lower()
         tips.append((PTS_RICH - PTS_ANIMAL + missing_cover,
-                     f"Para más hierro, suma 2 cucharadas de {suggest} al plato."))
+                     f"Para más hierro, cambia un poco de {animal} por 2 cucharadas de {suggest}, o súmalas al plato."))
     else:
         s_animal = 0
         tips.append((PTS_RICH + missing_cover,
