@@ -379,10 +379,8 @@
     async function refresh() {
       try {
         const sector = $("f-sector").value;
-        const [d, r, al, ia] = await Promise.all([papi("/resumen"), papi(`/ninos${sector ? `?sector=${encodeURIComponent(sector)}` : ""}`), papi("/alertas"), papi("/ia")]);
-        const cadena = ia.cadena.map((x) => `${esc(x.proveedor)} <span class="pill">${esc(x.circuito)}</span>`).join(" → ");
-        const usos = Object.entries(ia.uso).map(([k, v]) => `<div>${esc(k)}: ${v.llamadas} llamadas (${v.errores} errores) · ${v.tokens_entrada + v.tokens_salida} tokens · US$ ${v.costo_usd.toFixed(4)} · ~US$ ${v.costo_promedio_por_llamada_usd.toFixed(5)} por llamada · ${v.latencia_promedio_s} s</div>`).join("");
-        $("ia").innerHTML = `<div>Cadena: ${cadena}</div>${usos || "<div>Sin llamadas a IA externa desde el último reinicio.</div>"}<div><b>Costo total estimado: US$ ${ia.costo_total_usd.toFixed(4)}</b></div>`;
+        // El estado y costo de la IA no se muestran al personal de salud (no le sirve); sigue en GET /api/panel/ia.
+        const [d, r, al] = await Promise.all([papi("/resumen"), papi(`/ninos${sector ? `?sector=${encodeURIComponent(sector)}` : ""}`), papi("/alertas")]);
         rows = r;
         const k = [[d.ninos, "Niños en seguimiento"], [`${d.adherencia_promedio}%`, "Adherencia al suplemento (14 d)"],
           [d.alta_prioridad, "Prioridad alta (≥ 60)"], [d.controles_vencidos, "Controles vencidos"],
