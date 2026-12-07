@@ -173,8 +173,10 @@ class LogMeal:
         cat = self.catalog.by_id()
         items = build_items(analysis.foods, cat)
         today = self.clock.today()
+        # Rota por día y por comida del día: dos platos seguidos no reciben el mismo consejo.
+        meals_today = len(self.meals.for_child(child.id, since=today))
         ev = evaluate_meal(items, cat, child.daily_iron_reference_mg(today), analysis.consistency,
-                           child.age_months(today), rotation=today.toordinal())
+                           child.age_months(today), rotation=today.toordinal() + meals_today)
 
         photo_path = None
         status = MealStatus.REGISTRADA

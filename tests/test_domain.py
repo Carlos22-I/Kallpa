@@ -321,3 +321,17 @@ def test_plato_con_brocoli_y_pimiento_ya_tiene_vitamina_c():
     assert ev["score"] >= 70
     assert not any("naranja" in t for t in ev["tips"])
     assert ev["tips"][0].startswith("Para más hierro, cambia un poco de pollo por 2 cucharadas")
+
+
+def test_consejo_para_plato_con_pollo_y_arroz_varia():
+    """Un plato con pollo no debe recibir siempre "cambia un poco de pollo por hígado": rota entre menudencia,
+    una carne con más hierro y menestra en lugar de parte del arroz."""
+    from app.infrastructure.adapters import JsonFoodCatalog
+
+    data = Path(__file__).resolve().parents[1] / "data"
+    cat = JsonFoodCatalog(data / "alimentos.json", data / "recetas.json").by_id()
+    items = build_items((DetectedFood("pollo", 75), DetectedFood("arroz", 90), DetectedFood("tomate", 30)), cat)
+    vistos = {evaluate_meal(items, cat, 7.0, "espesa", 18, r)["tips"][0] for r in range(6)}
+    assert len(vistos) == 3
+    assert any("carne de res, alpaca o charqui" in t for t in vistos)
+    assert any("Cambia parte del arroz por lentejas" in t for t in vistos)
