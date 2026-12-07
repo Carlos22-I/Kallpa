@@ -61,7 +61,8 @@ def test_titulares_del_plato():
 
 
 def test_los_alimentos_y_las_cifras_no_se_traducen():
-    qu = runasimi.tip("Para más hierro, suma 2 cucharadas de hígado de pollo o sangrecita al plato.")
+    qu = runasimi.tip("Para más hierro, cambia un poco de pollo por 2 cucharadas de hígado de pollo o sangrecita, "
+                      "o súmalas al plato.")
     assert "hígado de pollo utaq sangrecita" in qu and "hierro" in qu
     assert "(~1.2 mg hierro)" in runasimi.recipe_reason("Cubre lo que le falta hoy (~1.2 mg de hierro).")
 
