@@ -71,8 +71,8 @@ _TIP_PATTERNS: tuple[tuple[re.Pattern, Callable[[re.Match], str]], ...] = (
     (re.compile(r"^Para su edad aún le falta hierro: sirve un poco más u otro día alterna con (.+)\.$"),
      lambda m: f"Watanpaqqa hierron pisillanraq: aslla yapaspa qaray, huk punchawtaq kayta qaray: "
                f"{suggestion(m[1])}."),
-    (re.compile(r"^Para más hierro, suma 2 cucharadas de (.+) al plato\.$"),
-     lambda m: f"Aswan hierropaq, mikunanman 2 cuchara yapay: {suggestion(m[1])}."),
+    (re.compile(r"^Para más hierro, cambia un poco de (.+?) por 2 cucharadas de (.+), o súmalas al plato\.$"),
+     lambda m: f"Aswan hierropaq, {m[1]} aslla rantinpi (utaq yapaspa) 2 cuchara churay: {suggestion(m[2])}."),
     (re.compile(r"^El huevo es nutritivo, pero su hierro se absorbe poco: suma 2 cucharadas de (.+)\.$"),
      lambda m: f"Runtuqa allinmi, ichaqa hierronqa pisillatam cuerpoman yaykun. 2 cuchara yapay: "
                f"{suggestion(m[1])}."),

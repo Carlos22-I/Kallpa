@@ -201,6 +201,7 @@ Responde ÚNICAMENTE un JSON:
   "language": "es|qu|mixto",
   "note": "frase corta en español para la familia si la foto no sirve; si no, vacío"
 }
+Revisa TODO el plato: además de la presa y el arroz, cada verdura o fruta de la guarnición o ensalada (tomate, pimiento, brócoli, zanahoria, lechuga…), aunque sea poca: la vitamina C cuenta.
 Incluye también las bebidas que se ven junto al plato (té, mate, leche, gaseosa).
 No calcules hierro ni des consejos médicos. No inventes alimentos que no se ven.
 
