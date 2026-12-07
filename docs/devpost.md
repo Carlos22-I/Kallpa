@@ -3,8 +3,9 @@
 > La página del evento parece estar originalmente en inglés y la jueza es internacional: pega la versión en **inglés** en los campos y añade la versión en español al final. En el video, narración en español con **subtítulos en inglés**.
 
 ## Campos cortos
-- **Project name:** Kallpa — AI against child anemia in the Peruvian Andes
-- **Elevator pitch:** Families snap a photo of their child's plate (Spanish or Quechua); AI recognizes Andean foods, iron is computed from a food table, and nurses get altitude-adjusted hemoglobin classification per Peru's national guideline, explainable priorities and visit routes.
+- **Project name:** Kallpa: AI against child anemia in the Peruvian Andes
+- **Elevator pitch** (máx. 200 caracteres)**:** Parents snap a photo of their child's plate (Spanish or Quechua): AI spots Andean foods and scores the iron. Nurses get altitude-adjusted hemoglobin per Peru's guideline, priorities and visit routes.
+- **Thumbnail:** `docs/miniatura-devpost.png` (3:2; fuente en `tools/miniatura/`)
 - **Built with:** python, flask, claude, anthropic-api, openai-compatible-api, gemini, postgresql, neon, sqlite, bm25, leaflet, openstreetmap, javascript, html5, css3, pillow, pytest, docker, render, github-actions
 - **Try it out:** https://kallpa-ieq6.onrender.com · https://github.com/Carlos22-I/Kallpa · demo family code: `K-DEMO1` · health panel token: `<token>`
   > El token **no se publica en este repositorio** (es público). Péguenlo solo en el campo de Devpost para el jurado.
